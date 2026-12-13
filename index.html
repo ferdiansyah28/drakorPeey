@@ -12,7 +12,7 @@
 :root{--ink:#0e0a14;--plum:#1b1328;--line:#33264a;--rose:#ff4f8b;--amber:#ffd166;--mist:#cbbfe0;--tx:#f6f1fb;--bar:76px}
 *{box-sizing:border-box;margin:0}
 html{scroll-behavior:smooth;scroll-padding-top:90px}
-body{background:var(--ink);color:var(--tx);font:16px/1.55 Figtree,system-ui,sans-serif;padding-bottom:calc(var(--bar) + env(safe-area-inset-bottom,0px))}
+body{overflow-x:hidden;background:var(--ink);color:var(--tx);font:16px/1.55 Figtree,system-ui,sans-serif;padding-bottom:calc(var(--bar) + env(safe-area-inset-bottom,0px))}
 h1,h2,h3{font-family:'Bricolage Grotesque',Figtree,sans-serif;line-height:1.1}
 button,input,select,textarea{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--amber);outline-offset:3px}
@@ -45,14 +45,14 @@ h1{font-size:clamp(2.6rem,8vw,5.4rem);font-weight:800;letter-spacing:-.02em}
 .btn:hover:after{left:130%}
 /* genre */
 main{max-width:1200px;margin:0 auto;padding:0 0 40px}
-.genre{padding:44px 0 8px}
-.gh{display:flex;align-items:baseline;gap:14px;padding:0 22px;margin-bottom:16px}
+.genre{padding:44px 0 8px;width:100vw;position:relative;left:50%;margin-left:-50vw}
+.gh{display:flex;align-items:baseline;gap:14px;padding:0 max(22px,calc((100vw - 1200px)/2 + 22px));margin-bottom:6px}
 .gh h2{font-size:clamp(1.5rem,4vw,2.1rem)}
 .gh small{color:var(--mist)}
-.row{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x proximity;padding:14px 22px 22px;scrollbar-color:var(--line) transparent}
-.card{--x:50%;--y:50%;flex:0 0 190px;min-height:260px;scroll-snap-align:start;position:relative;text-align:left;background:var(--plum);border:1px solid var(--line);border-radius:18px;padding:16px;cursor:pointer;display:flex;flex-direction:column;justify-content:space-between;gap:14px;transition:transform .3s cubic-bezier(.2,.9,.3,1.3),border-color .25s,box-shadow .3s}
+.row{display:flex;gap:14px;overflow-x:auto;position:relative;perspective:1100px;padding:34px calc(50% - 95px) 44px;scrollbar-color:var(--line) transparent}
+.card{--x:50%;--y:50%;flex:0 0 190px;min-height:260px;position:relative;transform:rotateY(var(--ry,0deg)) translateZ(var(--tz,0px)) scale(var(--sc,1));opacity:calc(.55 + .45*var(--f,1));box-shadow:0 0 calc(36px*var(--f,0)) rgba(255,196,120,calc(.38*var(--f,0)));text-align:left;background:var(--plum);border:1px solid var(--line);border-radius:18px;padding:16px;cursor:pointer;display:flex;flex-direction:column;justify-content:space-between;gap:14px;transition:transform .16s ease-out,opacity .16s,border-color .25s,box-shadow .3s}
 .card:before{content:"";position:absolute;inset:0;border-radius:inherit;background:radial-gradient(180px circle at var(--x) var(--y),rgba(255,79,139,.22),transparent 70%);opacity:0;transition:opacity .25s;pointer-events:none}
-.card:hover,.card:focus-visible{transform:translateY(-8px) rotate(-.8deg);border-color:var(--rose);box-shadow:0 0 18px rgba(255,79,139,.3),0 18px 30px rgba(0,0,0,.45)}
+.card:hover,.card:focus-visible{transform:rotateY(var(--ry,0deg)) translateZ(calc(var(--tz,0px) + 34px)) translateY(-8px) scale(var(--sc,1));opacity:1;border-color:var(--rose);box-shadow:0 0 18px rgba(255,79,139,.3),0 18px 30px rgba(0,0,0,.45)}
 .card:hover:before{opacity:1}
 .card:active{transform:scale(.97)}.card.has{background:linear-gradient(180deg,rgba(14,10,20,.05) 35%,rgba(14,10,20,.95) 85%),var(--bg) center/cover}.card.has b,.card.has i{text-shadow:0 1px 6px #000}
 .card b{font:800 1.05rem/1.2 'Bricolage Grotesque',sans-serif;position:relative}
@@ -199,7 +199,7 @@ function render(){
   frag.appendChild(s);
  });
  $('#main').insertBefore(frag,$('#tambah'));
- $('#total').textContent=n;$('#take').textContent=n+1;const pb=$('#pulih');pb.hidden=!hidden.length;pb.textContent='Pulihkan '+hidden.length+' drakor yang dihapus';document.querySelectorAll('.card').forEach(c=>cio.observe(c));doSearch();
+ $('#total').textContent=n;$('#take').textContent=n+1;const pb=$('#pulih');pb.hidden=!hidden.length;pb.textContent='Pulihkan '+hidden.length+' drakor yang dihapus';document.querySelectorAll('.card').forEach(c=>cio.observe(c));init3d();doSearch();
  observe();
 }
 function observe(){
@@ -232,6 +232,21 @@ $('#f').addEventListener('submit',e=>{
  toast('Ditambahkan: '+clean(t));
 });
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),2400)}
+
+// efek 3D lorong pada baris genre
+const R3=!matchMedia('(prefers-reduced-motion: reduce)').matches;
+function tilt(row){const half=row.clientWidth/2,mid=row.scrollLeft+half;
+ [...row.children].forEach((c,i)=>{const t=Math.max(-1.7,Math.min(1.7,(row._c[i]-mid)/half)),a=Math.abs(t);
+  c.style.setProperty('--ry',(-t*34).toFixed(1)+'deg');c.style.setProperty('--tz',(-a*150).toFixed(0)+'px');
+  c.style.setProperty('--sc',(1-a*.07).toFixed(3));c.style.setProperty('--f',Math.max(0,1-a*1.5).toFixed(3))})}
+function init3d(){if(!R3)return;document.querySelectorAll('.row').forEach(row=>{
+ row._c=[...row.children].map(c=>c.offsetLeft+c.offsetWidth/2);
+ if(!row._b){row._b=1;row.addEventListener('scroll',()=>{if(!row._p){row._p=1;requestAnimationFrame(()=>{row._p=0;tilt(row)})}},{passive:true})}
+ tilt(row)})}
+addEventListener('resize',init3d);
+$('#main').addEventListener('wheel',e=>{const row=e.target.closest('.row');if(!row||Math.abs(e.deltaY)<=Math.abs(e.deltaX))return;
+ const d=e.deltaY*(e.deltaMode===1?33:1)*1.8,max=row.scrollWidth-row.clientWidth;
+ if((d>0&&row.scrollLeft<max-1)||(d<0&&row.scrollLeft>1)){e.preventDefault();row.scrollLeft+=d}},{passive:false});
 
 // pencarian
 const norm=x=>x.toLowerCase().replace(/[^a-z0-9\u00c0-\uffff]/g,'');
