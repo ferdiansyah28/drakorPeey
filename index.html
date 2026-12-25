@@ -4,14 +4,907 @@
   <meta charset="utf-8">
   <title>Drakor List Ferdy — Arsip K-Drama &amp; Film (Referensi AsianWiki)</title>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="description" content="Koleksi pribadi K-Drama dan film Korea milik Ferdy dengan referensi AsianWiki. Tambah, edit, rating, dan lacak episode langsung di browser tanpa sinkronisasi.">
+  <meta name="description" content="Koleksi pribadi K-Drama dan film Korea milik Ferdy dengan referensi AsianWiki. Tambah, edit, rating, dan lacak episode langsung di browser dengan opsi cloud sync Supabase.">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎬</text></svg>">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Outfit:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css">
+  <style>
+/* ============================================================
+   Drakor List Ferdy — Bright Animated Light & AsianWiki Edition
+   ============================================================ */
+:root {
+  --bg: #f7f5f0;
+  --surface: #ffffff;
+  --surface-2: #f1efe9;
+  --surface-3: #e7e4dc;
+  --line: rgba(24, 24, 27, 0.09);
+  --line-strong: rgba(24, 24, 27, 0.16);
+  --tx: #18181b;
+  --mist: #52525b;
+  --dim: #71717a;
+  --gold: #d97706;
+  --gold-bright: #f59e0b;
+  --gold-rgb: 217, 119, 6;
+  --coral: #e11d48;
+  --coral-rgb: 225, 29, 72;
+  --teal: #059669;
+  --sky: #0284c7;
+  --accent: #d97706;
+  --accent-rgb: 217, 119, 6;
+  --bar: 68px;
+  --radius: 16px;
+  --radius-sm: 10px;
+  --ease-spring: cubic-bezier(.22, 1.24, .36, 1);
+  --ease-smooth: cubic-bezier(.2, .8, .2, 1);
+  --shadow-sm: 0 4px 14px rgba(15, 23, 42, 0.06);
+  --shadow-md: 0 12px 30px rgba(15, 23, 42, 0.09);
+  --shadow-lg: 0 24px 56px rgba(15, 23, 42, 0.14);
+}
+
+* { box-sizing: border-box; margin: 0; }
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 90px;
+}
+
+body {
+  overflow-x: hidden;
+  background: var(--bg);
+  color: var(--tx);
+  font: 15.5px/1.6 'Plus Jakarta Sans', 'Noto Sans KR', system-ui, -apple-system, sans-serif;
+  padding-bottom: calc(var(--bar) + env(safe-area-inset-bottom, 0px));
+  position: relative;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4 {
+  font-family: 'Outfit', 'Plus Jakarta Sans', sans-serif;
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+  color: var(--tx);
+}
+
+button, input, select, textarea { font: inherit; color: inherit; }
+a { color: inherit; }
+[hidden] { display: none !important; }
+:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+
+/* ===== Animated Bright Aurora Background ===== */
+.bg-anim {
+  position: fixed;
+  inset: -15%;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+  background: linear-gradient(135deg, #fbfaf6 0%, #f4f1ea 45%, #eef4fb 100%);
+}
+.bg-anim span {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(78px);
+  opacity: 0.55;
+  will-change: transform;
+}
+.bg-anim span:nth-child(1) {
+  width: 48vw;
+  height: 48vw;
+  min-width: 320px;
+  min-height: 320px;
+  background: radial-gradient(circle, #fde68a 0%, #fed7aa 55%, transparent 72%);
+  top: -8%;
+  left: -6%;
+  animation: driftA 18s ease-in-out infinite alternate;
+}
+.bg-anim span:nth-child(2) {
+  width: 44vw;
+  height: 44vw;
+  min-width: 300px;
+  min-height: 300px;
+  background: radial-gradient(circle, #fecdd3 0%, #fbcfe8 55%, transparent 72%);
+  top: 22%;
+  right: -8%;
+  animation: driftB 22s ease-in-out infinite alternate;
+}
+.bg-anim span:nth-child(3) {
+  width: 50vw;
+  height: 50vw;
+  min-width: 320px;
+  min-height: 320px;
+  background: radial-gradient(circle, #bae6fd 0%, #a7f3d0 55%, transparent 72%);
+  bottom: -14%;
+  left: 20%;
+  animation: driftC 26s ease-in-out infinite alternate;
+}
+@keyframes driftA {
+  0% { transform: translate(0, 0) scale(1); }
+  50% { transform: translate(12vw, 8vh) scale(1.12); }
+  100% { transform: translate(4vw, 18vh) scale(0.95); }
+}
+@keyframes driftB {
+  0% { transform: translate(0, 0) scale(1); }
+  50% { transform: translate(-14vw, 12vh) scale(1.15); }
+  100% { transform: translate(-6vw, -8vh) scale(0.96); }
+}
+@keyframes driftC {
+  0% { transform: translate(0, 0) scale(1); }
+  50% { transform: translate(10vw, -12vh) scale(1.1); }
+  100% { transform: translate(-12vw, -4vh) scale(1.02); }
+}
+
+.ambient-glow {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background:
+    radial-gradient(52vw 38vh at 16% 10%, rgba(var(--accent-rgb), 0.12), transparent 72%),
+    radial-gradient(44vw 38vh at 86% 84%, rgba(2, 132, 199, 0.08), transparent 74%);
+  transition: background .75s ease;
+}
+
+/* Scroll progress rail */
+#prog {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 3px;
+  width: 0;
+  z-index: 140;
+  background: linear-gradient(90deg, var(--gold-bright), var(--coral));
+  box-shadow: 0 0 8px rgba(var(--coral-rgb), 0.45);
+  pointer-events: none;
+}
+
+#fx {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 220;
+}
+
+/* ===== Navigation (Frosted Light Glass) ===== */
+.nav {
+  position: fixed;
+  z-index: 60;
+  display: flex;
+  gap: 2px;
+  background: rgba(255, 255, 255, 0.84);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid var(--line-strong);
+  box-shadow: 0 10px 30px rgba(15, 23, 42, 0.1);
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 6px 4px calc(6px + env(safe-area-inset-bottom, 0px));
+  border-width: 1px 0 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.nav::-webkit-scrollbar { display: none; }
+.nav a {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  text-decoration: none;
+  color: var(--mist);
+  font-size: 0.65rem;
+  font-weight: 700;
+  padding: 6px 6px;
+  border-radius: 11px;
+  transition: .22s var(--ease-smooth);
+  flex: 1 0 auto;
+  min-width: 54px;
+  white-space: nowrap;
+}
+.nav a span { font-size: 1.08rem; line-height: 1.1; transition: transform .25s var(--ease-spring); }
+.nav a:hover { color: var(--tx); }
+.nav a:hover span, .nav a.on span { transform: translateY(-2px) scale(1.1); }
+.nav a.on {
+  color: var(--tx);
+  background: rgba(var(--accent-rgb), 0.14);
+  box-shadow: inset 0 0 0 1px rgba(var(--accent-rgb), 0.36);
+}
+@media (min-width: 920px) {
+  body { padding-bottom: 0; }
+  .nav {
+    left: 50%;
+    right: auto;
+    bottom: auto;
+    top: 14px;
+    transform: translateX(-50%);
+    padding: 5px;
+    border-radius: 999px;
+    gap: 3px;
+    border-width: 1px;
+    max-width: calc(100vw - 32px);
+  }
+  .nav a {
+    flex-direction: row;
+    gap: 6px;
+    font-size: 0.83rem;
+    padding: 8px 13px;
+    border-radius: 999px;
+    flex: none;
+    min-width: auto;
+  }
+  .nav a span { font-size: 0.95rem; }
+}
+
+/* ===== Floating Quick Actions ===== */
+.fab {
+  position: fixed;
+  right: 14px;
+  bottom: calc(var(--bar) + 14px + env(safe-area-inset-bottom, 0px));
+  z-index: 55;
+  display: flex;
+  flex-direction: row;
+  gap: 8px;
+}
+.fab button {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid var(--line-strong);
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(12px);
+  color: var(--tx);
+  font-size: 1.12rem;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  box-shadow: var(--shadow-md);
+  transition: transform .24s var(--ease-spring), border-color .22s;
+}
+.fab button:hover { transform: translateY(-3px) scale(1.06); border-color: var(--gold); }
+.fab button:active { transform: scale(.93); }
+.fab button.spin-btn {
+  background: linear-gradient(135deg, #f59e0b, #ea580c);
+  color: #fff;
+  border-color: transparent;
+}
+.fab button.add-btn {
+  background: linear-gradient(135deg, #e11d48, #be123c);
+  color: #fff;
+  border-color: transparent;
+}
+@media (min-width: 920px) {
+  .fab { flex-direction: column; right: 22px; bottom: 22px; gap: 10px; }
+  .fab button { width: 48px; height: 48px; font-size: 1.2rem; }
+}
+
+/* ===== Hero ===== */
+#hero {
+  min-height: 82svh;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  padding: 104px 20px 76px;
+  position: relative;
+  overflow: hidden;
+}
+#hero::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 110px;
+  background: linear-gradient(transparent, rgba(247, 245, 240, 0.75));
+  pointer-events: none;
+  z-index: 1;
+}
+.hero-in {
+  position: relative;
+  z-index: 2;
+  max-width: 820px;
+  width: 100%;
+}
+.hero-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 16px;
+}
+.hero-eyebrow span { opacity: 0.5; color: var(--mist); }
+h1 {
+  font-size: clamp(2.85rem, 7.8vw, 5.2rem);
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  color: #111827;
+}
+.hero-in p {
+  color: var(--mist);
+  margin: 18px auto 30px;
+  max-width: 55ch;
+  font-size: 1.02rem;
+}
+.hero-name {
+  color: #111827;
+  font-weight: 800;
+  border-bottom: 3px solid var(--gold-bright);
+  padding-bottom: 1px;
+}
+
+.btns {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-bottom: 36px;
+}
+
+.btn {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid transparent;
+  cursor: pointer;
+  padding: 12px 22px;
+  border-radius: 999px;
+  font-weight: 700;
+  font-size: 0.9rem;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  transition: transform .2s var(--ease-spring), box-shadow .22s, background .2s, border-color .2s;
+}
+.btn.p {
+  background: #18181b;
+  color: #fff;
+  box-shadow: 0 8px 22px rgba(24, 24, 27, 0.22);
+}
+.btn.p:hover { background: #27272a; transform: translateY(-2px); box-shadow: 0 12px 26px rgba(24, 24, 27, 0.28); }
+.btn.c {
+  background: var(--coral);
+  color: #fff;
+  box-shadow: 0 8px 20px rgba(var(--coral-rgb), 0.26);
+}
+.btn.c:hover { background: #be123c; transform: translateY(-2px); }
+.btn.g {
+  background: rgba(255, 255, 255, 0.88);
+  border-color: var(--line-strong);
+  color: var(--tx);
+  backdrop-filter: blur(8px);
+  box-shadow: var(--shadow-sm);
+}
+.btn.g:hover { border-color: var(--gold); background: #fff; transform: translateY(-2px); }
+.btn.sm { padding: 8px 14px; font-size: 0.82rem; }
+.btn.danger { background: #be123c; border-color: #be123c; color: #fff; }
+.btn:active { transform: scale(.96); }
+
+/* Hero Stats */
+.stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  max-width: 600px;
+  margin: 0 auto;
+}
+@media (max-width: 560px) {
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 340px; }
+}
+.stat {
+  padding: 14px 12px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.82);
+  backdrop-filter: blur(12px);
+  border: 1px solid var(--line-strong);
+  box-shadow: var(--shadow-sm);
+  transition: transform .22s var(--ease-spring), border-color .2s;
+}
+.stat:hover { transform: translateY(-2px); border-color: var(--gold); }
+.stat b { display: block; font: 800 1.55rem/1.1 'Outfit', sans-serif; color: #111827; }
+.stat span { font-size: 0.75rem; color: var(--mist); font-weight: 600; }
+
+/* ===== Main ===== */
+main { max-width: 1240px; margin: 0 auto; padding: 0 0 60px; position: relative; z-index: 2; }
+
+/* Search Bar */
+#cari { max-width: 1200px; margin: -24px auto 0; padding: 0 20px; position: relative; z-index: 10; }
+.sb { position: relative; display: flex; align-items: center; }
+.sb-ico { position: absolute; left: 18px; top: 50%; transform: translateY(-50%); color: var(--mist); pointer-events: none; font-size: 1rem; }
+#q {
+  padding: 15px 96px 15px 46px;
+  border-radius: 14px;
+  font-size: 0.98rem;
+  background: rgba(255, 255, 255, 0.95);
+  border: 1px solid var(--line-strong);
+  box-shadow: var(--shadow-md);
+}
+#q:focus { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(var(--gold-rgb), 0.16), var(--shadow-md); }
+.kbd-btn {
+  position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
+  background: var(--surface-2); border: 1px solid var(--line-strong);
+  color: var(--mist); font-size: 0.72rem; font-weight: 700; padding: 5px 10px; border-radius: 8px; cursor: pointer; transition: .2s;
+}
+.kbd-btn:hover { color: var(--tx); border-color: var(--gold); }
+@media (max-width: 520px) {
+  #q { padding: 14px 16px 14px 44px; font-size: 0.95rem; }
+  .kbd-btn { display: none; }
+}
+
+/* Toolbar */
+.toolbar {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: 10px; max-width: 1200px; margin: 16px auto 6px; padding: 0 20px;
+}
+.fchips { display: flex; flex-wrap: wrap; gap: 6px; }
+.fchip {
+  border: 1px solid var(--line-strong);
+  background: rgba(255, 255, 255, 0.85);
+  color: var(--mist);
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform .18s var(--ease-spring), background .18s, border-color .18s, color .18s;
+}
+.fchip:hover { transform: translateY(-1px); border-color: var(--gold); color: var(--tx); }
+.fchip.on { background: #18181b; border-color: #18181b; color: #fff; }
+
+.tb-right { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.sort-sel {
+  width: auto; padding: 6px 12px; font-size: 0.8rem; font-weight: 700;
+  border-radius: 999px; background: rgba(255, 255, 255, 0.92); border: 1px solid var(--line-strong);
+  color: var(--tx); cursor: pointer;
+}
+.sort-sel:focus { border-color: var(--gold); }
+
+.vtoggle {
+  display: inline-flex; background: rgba(255, 255, 255, 0.92); border: 1px solid var(--line-strong);
+  border-radius: 999px; padding: 3px; gap: 2px; box-shadow: var(--shadow-sm);
+}
+.vtoggle button {
+  border: 0; background: none; color: var(--mist); font-size: 0.78rem; font-weight: 700;
+  padding: 6px 11px; border-radius: 999px; cursor: pointer; transition: .18s;
+}
+.vtoggle button.on { background: #18181b; color: #fff; }
+
+.cnt { color: var(--mist); margin: 14px 4px 10px; font-size: 0.88rem; font-weight: 700; }
+.res { display: grid; grid-template-columns: repeat(auto-fill, minmax(162px, 1fr)); gap: 14px; padding-bottom: 12px; }
+.res .card { flex: none; width: 100%; min-height: 248px; }
+.nf {
+  text-align: center; padding: 34px 16px; border: 1px dashed var(--line-strong);
+  border-radius: 18px; margin-top: 16px; background: rgba(255, 255, 255, 0.85);
+}
+.nf b { display: block; font: 700 1.25rem 'Outfit', sans-serif; margin-bottom: 6px; }
+.nf span { color: var(--mist); display: block; margin-bottom: 14px; font-size: 0.9rem; }
+.nf-btns { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+
+/* ===== Genre Sections ===== */
+.genre { padding: 38px 0 8px; width: 100vw; position: relative; left: 50%; margin-left: -50vw; }
+.gh {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  padding: 0 max(20px, calc((100vw - 1200px) / 2 + 20px)); margin-bottom: 6px;
+}
+.gh-l { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; min-width: 0; }
+.gh h2 { font-size: clamp(1.35rem, 3vw, 1.85rem); display: flex; align-items: center; gap: 8px; }
+.gh h2 .gdot { width: 10px; height: 10px; border-radius: 50%; background: var(--gc, var(--gold)); flex: none; }
+.gh small { color: var(--dim); font-size: 0.84rem; font-weight: 700; white-space: nowrap; }
+.gh-r { display: flex; align-items: center; gap: 6px; }
+.arr {
+  width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--line-strong);
+  background: rgba(255, 255, 255, 0.92); color: var(--tx); font-size: 1.1rem; cursor: pointer;
+  display: grid; place-items: center; box-shadow: var(--shadow-sm);
+  transition: transform .18s var(--ease-spring), border-color .2s;
+}
+.arr:hover { transform: scale(1.08); border-color: var(--gc, var(--gold)); }
+.arr:active { transform: scale(.92); }
+.add-mini {
+  padding: 6px 11px; border-radius: 999px; border: 1px solid var(--line-strong);
+  background: rgba(255, 255, 255, 0.92); color: var(--mist); font-size: 0.76rem; font-weight: 700; cursor: pointer; transition: .18s;
+}
+.add-mini:hover { color: var(--tx); border-color: var(--gc, var(--gold)); }
+
+/* Carousel 3D Lorong */
+.row {
+  display: flex; gap: 16px; overflow-x: auto; position: relative; perspective: 1150px;
+  padding: 26px calc(50% - 96px) 36px; scrollbar-color: rgba(24, 24, 27, 0.18) transparent;
+  scrollbar-width: thin; cursor: grab; scroll-snap-type: x proximity;
+}
+.row.dragging { cursor: grabbing; scroll-snap-type: none; user-select: none; }
+.row.dragging .card { pointer-events: none; }
+
+/* Grid mode */
+body.mode-grid .row {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: 16px;
+  max-width: 1200px; margin: 0 auto; padding: 16px 20px 24px; overflow: visible; cursor: default; perspective: none;
+}
+body.mode-grid .card {
+  flex: none; width: 100%; min-height: 252px;
+  transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry2, 0deg)) scale(var(--sc2, 1)) !important;
+  opacity: 1 !important;
+}
+body.mode-grid .gh-r .arr { display: none; }
+@media (max-width: 520px) {
+  body.mode-grid .row { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; padding: 12px 16px 20px; }
+  body.mode-grid .card { min-height: 228px; }
+}
+
+/* AsianWiki Table View */
+body.mode-table .row { display: block; max-width: 1200px; margin: 0 auto; padding: 10px 20px 20px; overflow-x: auto; cursor: default; perspective: none; }
+body.mode-table .gh-r .arr { display: none; }
+.aw-table-wrap { max-width: 1200px; margin: 12px auto 0; padding: 0 20px; overflow-x: auto; }
+.aw-table {
+  width: 100%; border-collapse: collapse; background: rgba(255, 255, 255, 0.94);
+  border: 1px solid var(--line-strong); border-radius: 14px; overflow: hidden; font-size: 0.87rem; box-shadow: var(--shadow-sm);
+}
+.aw-table thead th {
+  text-align: left; padding: 11px 12px; font-size: 0.74rem; font-weight: 800;
+  text-transform: uppercase; letter-spacing: 0.08em; color: var(--mist);
+  background: var(--surface-2); border-bottom: 1px solid var(--line-strong); white-space: nowrap;
+}
+.aw-table tbody tr { border-bottom: 1px solid var(--line); cursor: pointer; transition: background .14s; }
+.aw-table tbody tr:last-child { border-bottom: 0; }
+.aw-table tbody tr:hover { background: #faf9f6; }
+.aw-table td { padding: 9px 12px; vertical-align: middle; }
+.aw-td-title { display: flex; align-items: center; gap: 10px; min-width: 220px; }
+.aw-thumb {
+  width: 34px; height: 48px; border-radius: 6px; flex: none; background: var(--surface-2);
+  background-size: cover; background-position: center; display: grid; place-items: center;
+  font-size: 0.9rem; border: 1px solid var(--line);
+}
+.aw-td-title b { display: block; color: var(--tx); font-size: 0.9rem; line-height: 1.25; }
+.aw-td-title small { color: var(--dim); font-size: 0.76rem; }
+.aw-stars { color: var(--gold-bright); letter-spacing: 1px; white-space: nowrap; font-size: 0.82rem; }
+
+/* ===== Cards (Crisp Light Fallback + Dark Vignette on Posters) ===== */
+.card {
+  --x: 50%; --y: 50%; --rx: 0deg; --ry2: 0deg; --sc2: 1;
+  flex: 0 0 192px;
+  min-height: 274px;
+  position: relative;
+  scroll-snap-align: center;
+  transform: rotateY(var(--ry, 0deg)) translateZ(var(--tz, 0px)) scale(var(--sc, 1));
+  opacity: calc(.68 + .32 * var(--f, 1));
+  box-shadow: 0 0 calc(20px * var(--f, 0)) rgba(var(--gcrgb, 217, 119, 6), calc(.18 * var(--f, 0))), var(--shadow-md);
+  text-align: left;
+  background: linear-gradient(155deg, rgba(var(--gcrgb, 217, 119, 6), 0.14), #ffffff 55%, #f5f3ee 100%);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  padding: 13px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+  overflow: hidden;
+  transition: transform .2s var(--ease-smooth), opacity .2s, border-color .22s, box-shadow .28s;
+}
+.card .wm { position: absolute; right: -6px; bottom: 18px; font-size: 4rem; opacity: 0.16; pointer-events: none; transform: rotate(-8deg); }
+.card.has .wm { display: none; }
+.card.has {
+  color: #fff;
+  border-color: rgba(0, 0, 0, 0.1);
+  background:
+    linear-gradient(180deg, rgba(15, 17, 23, 0.8) 0%, rgba(15, 17, 23, 0.14) 32%, rgba(15, 17, 23, 0.14) 56%, rgba(15, 17, 23, 0.94) 94%),
+    var(--bg) center/cover no-repeat;
+}
+.card.has b, .card.has i { text-shadow: 0 2px 10px rgba(0, 0, 0, 0.9); color: #fff; }
+.card.has .tag { background: rgba(255, 255, 255, 0.18); color: #fff; border-color: rgba(255, 255, 255, 0.28); }
+.card.has .tag.gold { background: rgba(245, 158, 11, 0.88); color: #fff; border-color: transparent; }
+.card.has .tag.new { background: rgba(16, 185, 129, 0.88); color: #fff; border-color: transparent; }
+.card.has .tag.watch { background: rgba(14, 165, 233, 0.9); color: #fff; border-color: transparent; }
+.card.has .tag.plan { background: rgba(139, 92, 246, 0.88); color: #fff; border-color: transparent; }
+.card.has .tag.drop { background: rgba(225, 29, 72, 0.88); color: #fff; border-color: transparent; }
+.card.has .st-txt { color: #fde047; }
+
+.card::before {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0;
+  background: radial-gradient(200px circle at var(--x) var(--y), rgba(255, 255, 255, 0.28), transparent 62%);
+  transition: opacity .22s; z-index: 1;
+}
+.card:hover, .card:focus-visible {
+  transform: rotateY(var(--ry, 0deg)) translateZ(calc(var(--tz, 0px) + 34px)) translateY(-6px) scale(calc(var(--sc, 1) * 1.02));
+  opacity: 1; border-color: var(--gc, var(--gold));
+  box-shadow: 0 0 18px rgba(var(--gcrgb, 217, 119, 6), 0.26), var(--shadow-lg);
+  z-index: 5;
+}
+.card:hover::before { opacity: 1; }
+.card:active { transform: scale(.97); }
+
+.card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 7px; position: relative; z-index: 2; }
+.card b { font: 700 0.98rem/1.22 'Outfit', 'Plus Jakarta Sans', sans-serif; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.fav-btn {
+  flex: none; width: 27px; height: 27px; border-radius: 50%; border: 0;
+  background: rgba(255, 255, 255, 0.8); backdrop-filter: blur(6px);
+  color: #71717a; font-size: 0.88rem; cursor: pointer; display: grid; place-items: center;
+  transition: transform .22s var(--ease-spring), color .18s, background .18s; position: relative; z-index: 3;
+}
+.card.has .fav-btn { background: rgba(15, 17, 23, 0.56); color: rgba(255, 255, 255, 0.85); }
+.fav-btn:hover { transform: scale(1.18); color: var(--coral); }
+.fav-btn.on { color: var(--coral); background: rgba(225, 29, 72, 0.16); }
+.card.has .fav-btn.on { color: #ff4d6d; background: rgba(225, 29, 72, 0.28); }
+
+.card-bot { position: relative; z-index: 2; display: grid; gap: 6px; }
+.card i { font-style: normal; font-size: 0.74rem; color: var(--mist); display: flex; align-items: center; flex-wrap: wrap; gap: 4px; }
+.ep-bar { height: 3px; width: 100%; border-radius: 99px; background: rgba(24, 24, 27, 0.14); overflow: hidden; }
+.card.has .ep-bar { background: rgba(255, 255, 255, 0.26); }
+.ep-bar span { display: block; height: 100%; background: var(--gold-bright); border-radius: 99px; }
+
+.tag {
+  display: inline-flex; align-items: center; padding: 2px 7px; border-radius: 999px;
+  font-weight: 700; font-size: 0.66rem; letter-spacing: 0.01em;
+  background: var(--surface-2); color: var(--mist); border: 1px solid var(--line);
+}
+.tag.gold { background: #fef3c7; color: #b45309; border-color: #fde68a; }
+.tag.new { background: #d1fae5; color: #047857; border-color: #a7f3d0; }
+.tag.watch { background: #e0f2fe; color: #0369a1; border-color: #bae6fd; }
+.tag.plan { background: #ede9fe; color: #6d28d9; border-color: #ddd6fe; }
+.tag.drop { background: #ffe4e6; color: #be123c; border-color: #fecdd3; }
+.st-txt { color: var(--gold-bright); letter-spacing: 0.5px; font-weight: 700; }
+
+.empty-genre { max-width: 1200px; margin: 0 auto; padding: 16px 20px; color: var(--dim); font-size: 0.88rem; font-style: italic; }
+
+/* ===== Quick Add & Data Management ===== */
+#tambah { max-width: 780px; margin: 56px auto 0; padding: 0 20px; width: 100%; }
+.sec-head { text-align: center; margin-bottom: 24px; }
+.sec-head h2 { font-size: clamp(1.7rem, 4vw, 2.25rem); margin-bottom: 8px; }
+.sec-head p { color: var(--mist); font-size: 0.95rem; max-width: 56ch; margin: 0 auto; }
+
+.add-panel {
+  background: rgba(255, 255, 255, 0.94); backdrop-filter: blur(12px);
+  border: 1px solid var(--line-strong); border-radius: 22px; padding: 24px; box-shadow: var(--shadow-md);
+}
+.add-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.add-grid .full { grid-column: 1 / -1; }
+@media (max-width: 600px) { .add-grid { grid-template-columns: 1fr; } .add-panel { padding: 18px; } }
+
+.field { display: grid; gap: 6px; }
+.field label { font-size: 0.78rem; font-weight: 700; color: var(--mist); letter-spacing: 0.02em; }
+.title-row { display: flex; gap: 8px; align-items: stretch; }
+.title-row input { flex: 1; }
+
+input, select, textarea {
+  background: #faf9f6; border: 1px solid var(--line-strong); border-radius: var(--radius-sm);
+  padding: 10px 13px; width: 100%; font-size: 0.92rem; color: var(--tx);
+  transition: border-color .18s, box-shadow .18s, background .18s;
+}
+input:focus, select:focus, textarea:focus {
+  outline: 0; background: #fff; border-color: var(--gold); box-shadow: 0 0 0 3px rgba(var(--gold-rgb), 0.14);
+}
+textarea { resize: vertical; }
+
+.chips { display: flex; flex-wrap: wrap; gap: 7px; }
+.chip {
+  border: 1px solid var(--line-strong); background: #fff; border-radius: 999px;
+  padding: 6px 12px; cursor: pointer; color: var(--mist); font-size: 0.82rem; font-weight: 700;
+  transition: transform .16s var(--ease-spring), border-color .18s, background .18s, color .18s;
+}
+.chip:hover { border-color: var(--gold); color: var(--tx); }
+.chip.on { background: #18181b; border-color: #18181b; color: #fff; }
+
+.seg {
+  display: inline-flex; background: var(--surface-2); border: 1px solid var(--line-strong);
+  border-radius: 999px; padding: 3px; position: relative;
+}
+.seg button {
+  border: 0; background: none; padding: 6px 20px; border-radius: 999px;
+  cursor: pointer; color: var(--mist); font-size: 0.84rem; font-weight: 700; position: relative; z-index: 1; transition: color .2s;
+}
+.seg button.on { color: #fff; }
+.seg i {
+  position: absolute; top: 3px; bottom: 3px; left: 3px; width: calc(50% - 3px);
+  border-radius: 999px; background: #18181b; transition: transform .3s var(--ease-spring);
+}
+.seg.film i { transform: translateX(100%); }
+
+details.aw-extra {
+  border: 1px solid var(--line-strong); border-radius: 14px; background: #faf9f6; padding: 12px 14px;
+}
+details.aw-extra summary {
+  cursor: pointer; font-size: 0.86rem; font-weight: 700; color: var(--gold);
+  list-style: none; display: flex; align-items: center; justify-content: space-between;
+}
+details.aw-extra summary::-webkit-details-marker { display: none; }
+details.aw-extra summary::after { content: "▾"; transition: transform .2s; }
+details.aw-extra[open] summary::after { transform: rotate(180deg); }
+details.aw-extra .add-grid { margin-top: 14px; }
+
+.add-submit-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; justify-content: space-between; margin-top: 6px; }
+.add-submit-row .btn.p { flex: 1 1 200px; padding: 13px 22px; }
+.fetch-status { font-size: 0.82rem; color: var(--gold); font-weight: 600; min-height: 1.2em; }
+
+.local-bar {
+  display: flex; flex-wrap: wrap; justify-content: center; align-items: center;
+  gap: 10px 16px; margin-top: 18px; font-size: 0.83rem; color: var(--mist);
+}
+.link-btn {
+  background: none; border: 0; color: var(--mist); text-decoration: underline;
+  text-underline-offset: 3px; cursor: pointer; font-size: 0.83rem; font-weight: 600; transition: color .15s;
+}
+.link-btn:hover { color: var(--coral); }
+.local-pill {
+  display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px;
+  background: #d1fae5; border: 1px solid #a7f3d0; color: #047857; font-size: 0.74rem; font-weight: 800;
+}
+.local-pill.cloud { background: #e0f2fe; border-color: #bae6fd; color: #0369a1; }
+
+footer {
+  text-align: center; color: var(--dim); font-size: 0.82rem;
+  padding: 36px 20px 44px; border-top: 1px solid var(--line); margin-top: 24px; position: relative; z-index: 2;
+}
+footer a { color: var(--gold); font-weight: 700; text-decoration: none; }
+footer a:hover { text-decoration: underline; }
+
+/* ===== Dialogs ===== */
+dialog {
+  margin: auto; max-width: min(680px, 94vw); width: 100%;
+  background: #fff; color: var(--tx); border: 1px solid var(--line-strong);
+  border-radius: 22px; padding: 0; box-shadow: var(--shadow-lg); overflow: hidden; max-height: 92vh;
+}
+dialog[open] { display: flex; flex-direction: column; animation: pop .28s var(--ease-spring); }
+dialog::backdrop { background: rgba(15, 23, 42, 0.42); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+@keyframes pop { from { transform: scale(.94) translateY(10px); opacity: 0; } }
+.dlg-body { overflow-y: auto; flex: 1; }
+
+.pf-nav {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 12px 18px; border-bottom: 1px solid var(--line); background: var(--surface-2);
+  font-size: 0.8rem; color: var(--mist); font-weight: 700; flex: none;
+}
+.pf-nav-btns { display: flex; gap: 6px; align-items: center; }
+.icon-btn {
+  width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--line-strong);
+  background: #fff; color: var(--tx); cursor: pointer; display: grid; place-items: center; font-size: 0.95rem; transition: .16s;
+}
+.icon-btn:hover { border-color: var(--gold); color: var(--gold); }
+.icon-btn.fav-on { color: var(--coral); border-color: rgba(225, 29, 72, 0.45); background: #ffe4e6; }
+
+/* AsianWiki-style Profile Layout */
+.pf { display: grid; grid-template-columns: 158px 1fr; gap: 20px; padding: 20px 22px 14px; }
+.pf img {
+  width: 158px; aspect-ratio: 2/3; object-fit: cover; border-radius: 12px; display: block;
+  box-shadow: var(--shadow-md); border: 1px solid var(--line);
+}
+.ph {
+  width: 158px; aspect-ratio: 2/3; border-radius: 12px; padding: 12px;
+  background: linear-gradient(155deg, rgba(var(--gcrgb, 217, 119, 6), 0.2), var(--surface-2) 65%, #fff);
+  border: 1px solid var(--line-strong); display: grid; place-items: center; text-align: center;
+}
+.ph b { font: 700 1rem/1.25 'Outfit', sans-serif; color: var(--tx); }
+.pf h3 { font-size: 1.65rem; margin-bottom: 2px; }
+.pf-hangul { font-family: 'Noto Sans KR', sans-serif; color: var(--mist); font-size: 0.94rem; margin-bottom: 8px; }
+.pf-tags { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 10px; }
+
+.aw-dl {
+  display: grid; grid-template-columns: 104px 1fr; border: 1px solid var(--line-strong);
+  border-radius: 10px; overflow: hidden; font-size: 0.84rem; background: #fff;
+}
+.aw-dl dt { padding: 6px 10px; background: var(--surface-2); color: var(--gold); font-weight: 800; border-bottom: 1px solid var(--line); border-right: 1px solid var(--line); }
+.aw-dl dd { padding: 6px 10px; color: var(--tx); border-bottom: 1px solid var(--line); word-break: break-word; }
+.aw-dl dt:last-of-type, .aw-dl dd:last-of-type { border-bottom: 0; }
+
+.me { padding: 0 22px 22px; display: grid; gap: 14px; }
+.sn-box { background: #faf9f6; border: 1px solid var(--line-strong); border-radius: 12px; padding: 13px 15px; }
+.sn-label { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 0.74rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; color: var(--gold); margin-bottom: 6px; }
+.sn { color: #27272a; font-size: 0.9rem; line-height: 1.62; }
+.sn em { font-size: 0.8rem; color: var(--mist); }
+.sn a { color: var(--gold); font-weight: 700; }
+
+.ep-tracker {
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+  background: var(--surface-2); border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px;
+}
+.ep-info { font-size: 0.86rem; font-weight: 600; }
+.ep-info b { color: var(--gold); }
+.ep-ctrl { display: flex; align-items: center; gap: 6px; }
+.ep-ctrl button { width: 30px; height: 30px; border-radius: 8px; border: 1px solid var(--line-strong); background: #fff; color: var(--tx); font-weight: 800; cursor: pointer; }
+.ep-ctrl button:hover { border-color: var(--gold); color: var(--gold); }
+.ep-ctrl .ep-done { width: auto; padding: 0 10px; font-size: 0.76rem; font-weight: 700; }
+
+.status-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+.status-pill { border: 1px solid var(--line-strong); background: #fff; color: var(--mist); padding: 5px 11px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; cursor: pointer; transition: .16s; }
+.status-pill:hover { color: var(--tx); border-color: var(--gold); }
+.status-pill.on { background: #18181b; border-color: #18181b; color: #fff; }
+
+.rate-row { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
+.stars { display: inline-flex; align-items: center; gap: 2px; }
+.stars button { background: none; border: 0; font-size: 1.6rem; cursor: pointer; color: #d4d4d8; transition: transform .18s var(--ease-spring), color .16s; padding: 0 2px; }
+.stars button.on { color: var(--gold-bright); }
+.stars button:hover { transform: scale(1.22); }
+.mood { font-size: 0.84rem; color: var(--gold); font-weight: 700; }
+
+.pp { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.pp input { flex: 1 1 160px; width: auto; }
+.acts { display: flex; gap: 8px; justify-content: space-between; flex-wrap: wrap; padding-top: 8px; border-top: 1px solid var(--line); }
+.acts-l { display: flex; gap: 8px; flex-wrap: wrap; }
+
+.pr { display: grid; gap: 8px; max-height: 46vh; overflow-y: auto; overflow-x: hidden; color: var(--mist); padding-right: 4px; }
+.opt { display: flex; gap: 12px; align-items: center; text-align: left; width: 100%; min-width: 0; background: #faf9f6; border: 1px solid var(--line); border-radius: 12px; padding: 8px; cursor: pointer; transition: border-color .18s, background .18s; }
+.opt:hover { border-color: var(--gold); background: #fff; }
+.opt img { width: 46px; aspect-ratio: 2/3; object-fit: cover; border-radius: 6px; flex: none; }
+.opt span { min-width: 0; flex: 1; }
+.opt b { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--tx); font-size: 0.92rem; }
+.opt small { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; color: var(--mist); font-size: 0.78rem; line-height: 1.35; }
+
+.sql-box {
+  background: #18181b; color: #f4f4f5; padding: 12px 14px; border-radius: 10px;
+  font: 12px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; overflow-x: auto; white-space: pre-wrap; user-select: all;
+}
+
+@media (max-width: 560px) {
+  .pf { grid-template-columns: 1fr; padding: 16px 16px 12px; }
+  .pf img, .ph { width: 118px; }
+  .me { padding: 0 16px 18px; }
+  .aw-dl { grid-template-columns: 88px 1fr; font-size: 0.8rem; }
+}
+
+.gm-list { display: grid; gap: 8px; margin: 12px 0; }
+.gm-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; border-radius: 12px; background: #faf9f6; border: 1px solid var(--line); }
+.gm-row-l { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.gm-dot { width: 10px; height: 10px; border-radius: 50%; flex: none; }
+.gm-row b { font-size: 0.92rem; }
+.gm-row small { color: var(--dim); font-size: 0.78rem; }
+
+/* Roulette */
+#rdlg { max-width: min(560px, 94vw); }
+.rl-wrap { padding: 24px 22px; text-align: center; }
+.rl-wrap h3 { font-size: 1.65rem; margin-bottom: 4px; }
+.rl-sub { color: var(--mist); font-size: 0.9rem; margin-bottom: 16px; }
+.rl-filters { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-bottom: 18px; }
+.rl-stage {
+  position: relative; height: 206px; border-radius: 18px; overflow: hidden;
+  background: linear-gradient(135deg, #fef3c7, #fce7f3, #e0f2fe);
+  border: 1px solid var(--line-strong); display: flex; align-items: center; margin-bottom: 16px;
+}
+.rl-stage::before, .rl-stage::after { content: ""; position: absolute; top: 0; bottom: 0; width: 54px; z-index: 3; pointer-events: none; }
+.rl-stage::before { left: 0; background: linear-gradient(90deg, rgba(255,255,255,.92), transparent); }
+.rl-stage::after { right: 0; background: linear-gradient(-90deg, rgba(255,255,255,.92), transparent); }
+.rl-pointer { position: absolute; top: 0; bottom: 0; left: 50%; width: 3px; transform: translateX(-50%); background: linear-gradient(180deg, var(--coral), var(--gold-bright), var(--coral)); z-index: 4; border-radius: 99px; }
+.rl-track { display: flex; flex: none; gap: 12px; align-items: center; will-change: transform; padding: 0 24px; }
+.rl-item { flex: 0 0 118px; height: 164px; border-radius: 12px; overflow: hidden; position: relative; background: #fff; border: 1px solid var(--line-strong); display: flex; align-items: flex-end; padding: 8px; text-align: left; box-shadow: var(--shadow-sm); }
+.rl-item.has { color: #fff; background: linear-gradient(180deg, transparent 35%, rgba(15, 17, 23, 0.94) 94%), var(--bg) center/cover; }
+.rl-item b { font: 700 0.78rem/1.15 'Outfit', sans-serif; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.rl-result { min-height: 54px; margin-bottom: 14px; }
+.rl-result b { display: block; font: 800 1.25rem 'Outfit', sans-serif; color: var(--coral); }
+.rl-result span { font-size: 0.85rem; color: var(--mist); }
+.rl-actions { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+
+/* Command Palette */
+#cdlg { max-width: min(580px, 94vw); margin: 12vh auto auto; }
+.cmd-top { display: flex; align-items: center; gap: 10px; padding: 13px 16px; border-bottom: 1px solid var(--line); }
+.cmd-top input { border: 0; background: none; padding: 4px 0; font-size: 1rem; box-shadow: none !important; }
+.cmd-list { max-height: 50vh; overflow-y: auto; padding: 8px; }
+.cmd-it { width: 100%; display: flex; align-items: center; gap: 12px; padding: 9px 12px; border-radius: 11px; border: 0; background: none; color: var(--tx); text-align: left; cursor: pointer; transition: .12s; }
+.cmd-it:hover, .cmd-it.sel { background: var(--surface-2); }
+.cmd-th { width: 34px; height: 46px; border-radius: 7px; flex: none; display: grid; place-items: center; font-size: 1rem; background: var(--surface-2); background-size: cover; background-position: center; }
+.cmd-it span { flex: 1; min-width: 0; }
+.cmd-it b { display: block; font-size: 0.92rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cmd-it small { color: var(--mist); font-size: 0.76rem; }
+.cmd-foot { padding: 8px 16px; border-top: 1px solid var(--line); display: flex; justify-content: space-between; font-size: 0.74rem; color: var(--dim); }
+
+/* Toast */
+#toast {
+  position: fixed; left: 50%; bottom: calc(var(--bar) + 18px); transform: translate(-50%, 16px);
+  background: #18181b; color: #fff; padding: 10px 20px; border-radius: 999px;
+  font-weight: 700; font-size: 0.88rem; opacity: 0; pointer-events: none;
+  transition: .26s var(--ease-spring); z-index: 200; box-shadow: var(--shadow-lg);
+  max-width: calc(100vw - 32px); text-align: center;
+}
+#toast.on { opacity: 1; transform: translate(-50%, 0); }
+@media (min-width: 920px) { #toast { bottom: 24px; } }
+
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
+
+</style>
 </head>
 <body>
+  <div class="bg-anim" aria-hidden="true"><span></span><span></span><span></span></div>
   <div class="ambient-glow" aria-hidden="true"></div>
   <div id="prog" aria-hidden="true"></div>
   <canvas id="fx" aria-hidden="true"></canvas>
@@ -30,7 +923,7 @@
       <h1>MY DRAKOR GUEH</h1>
       <p>
         Koleksi pribadi <span class="hero-name">Ferdy</span> dengan <b id="total">0</b> judul dalam <b id="genreCount">6</b> genre.
-        Tambah &amp; edit drakor sesuka hati langsung di browser — <b>tanpa perlu sinkronisasi</b>.
+        Tambah &amp; edit drakor sesuka hati langsung dari browser — tersedia juga opsi <b>Cloud Sync</b> agar semua orang langsung melihat updatemu!
       </p>
       <div class="btns">
         <a class="btn p" href="#cari">Jelajahi Koleksi</a>
@@ -46,8 +939,6 @@
       </div>
     </div>
   </header>
-
-  <section class="featured" id="featured" aria-label="Drakor Sorotan"></section>
 
   <main id="main">
     <section id="cari">
@@ -92,7 +983,7 @@
     <section id="tambah">
       <div class="sec-head">
         <h2>Tambah Drakor Baru</h2>
-        <p>Cukup isi judul &amp; genre untuk tambah cepat, atau buka detail AsianWiki agar lebih lengkap. Semua otomatis tersimpan di perangkat ini.</p>
+        <p>Cukup isi judul &amp; genre untuk tambah cepat, atau buka detail AsianWiki agar lebih lengkap. Semua otomatis tersimpan di perangkat ini (dan ke Cloud jika Supabase diaktifkan).</p>
       </div>
 
       <form id="f" class="add-panel" autocomplete="off">
@@ -214,7 +1105,8 @@
       </form>
 
       <div class="local-bar">
-        <span class="local-pill">● Tersimpan Lokal</span>
+        <span class="local-pill" id="cloudBadge">● Lokal</span>
+        <button class="link-btn" id="openCloud" type="button">☁️ Cloud Sync (Supabase)</button>
         <button class="link-btn" id="exp" type="button">Ekspor JSON</button>
         <button class="link-btn" id="copyJson" type="button">Salin JSON</button>
         <button class="link-btn" id="imp" type="button">Impor JSON</button>
@@ -226,19 +1118,1977 @@
   </main>
 
   <footer>
-    Dibuat untuk Ferdy · Semua data &amp; perubahan otomatis tersimpan di browser perangkat ini tanpa sinkronisasi.<br>
+    Dibuat untuk Ferdy · Simpan otomatis di perangkat ini atau hubungkan ke Supabase agar semua orang bisa melihat updatemu secara langsung.<br>
     Referensi utama: <a href="https://asianwiki.com/" target="_blank" rel="noopener">AsianWiki</a> · Poster &amp; data tambahan dari TMDB &amp; TVMaze.
   </footer>
 
   <dialog id="dlg" aria-label="Profil drakor"></dialog>
   <dialog id="edlg" aria-label="Edit lengkap drakor"></dialog>
   <dialog id="gdlg" aria-label="Kelola genre"></dialog>
+  <dialog id="sdlg" aria-label="Pengaturan Cloud Sync Supabase"></dialog>
   <dialog id="rdlg" aria-label="Acak drakor"></dialog>
   <dialog id="cdlg" aria-label="Pencarian cepat"></dialog>
   <div id="toast" role="status" aria-live="polite"></div>
 
-  <script src="profil-data.js"></script>
-  <script src="topography.js"></script>
-  <script src="app.js"></script>
+  <script>
+// Profil drakor (Referensi utama: AsianWiki).
+// Mendukung format array lama [tahun, pemeran, episode, platform, sinopsis]
+// maupun format objek lengkap ala AsianWiki.
+// Judul harus sama persis dengan di daftar (tanpa "(Film)").
+
+window.PROFIL = {
+  // ===== Investigation / Law / Medical =====
+  'Vincenzo': {
+    hangul: '빈센조',
+    tahun: '2021',
+    rilis: '20 Februari – 2 Mei 2021',
+    tayang: 'Sabtu & Minggu 21:00 KST',
+    sutradara: 'Kim Hee-Won',
+    penulis: 'Park Jae-Bum',
+    pemeran: 'Song Joong-ki, Jeon Yeo-been, Ok Taec-yeon, Kim Yeo-jin, Kwak Dong-yeon, Jo Han-chul',
+    episode: '20 episode',
+    epTotal: 20,
+    platform: 'tvN / Netflix',
+    bahasa: 'Korea, Italia',
+    negara: 'Korea Selatan',
+    sinopsis: 'Pada usia 8 tahun, Park Joo-hyeong pergi ke Italia setelah diadopsi. Kini dewasa, ia dikenal sebagai Vincenzo Cassano, seorang pengacara sekaligus consigliere bagi keluarga Mafia. Karena perang antar kelompok mafia, ia melarikan diri kembali ke Korea Selatan. Di sana ia terlibat dengan pengacara Hong Cha-young yang rela melakukan apa pun untuk memenangkan kasus. Vincenzo jatuh cinta padanya dan mulai menegakkan keadilan sosial dengan caranya sendiri.',
+    aw: 'https://asianwiki.com/Vincenzo_(Korean_Drama)'
+  },
+
+  // ===== Romance / Melo =====
+  'Lovely Runner': ['2024', 'Byeon Woo-seok, Kim Hye-yoon', '16 episode', 'tvN', 'Im Sol, penggemar berat idola Ryu Sun-jae, kembali ke masa lalu untuk menyelamatkan sang idola dari tragedi yang menimpanya.'],
+  'Our Beloved Summer': ['2021', 'Choi Woo-shik, Kim Da-mi', '16 episode', 'SBS', 'Mantan kekasih SMA, Choi Woong dan Kook Yeon-su, terpaksa bertemu lagi karena kamera dokumenter yang merekam hubungan mereka kembali viral.'],
+  'Love Next Door': ['2024', 'Jung Hae-in, Jung So-min', '16 episode', 'tvN', 'Dua orang yang pernah saling kenal sejak kecil bertemu lagi sebagai tetangga dan pelan-pelan membangun hubungan baru.'],
+  'Melo Movie': ['2025', 'Choi Woo-shik, Park Bo-young', '10 episode', 'Netflix', 'Kisah anak muda yang bermimpi di dunia film dan cinta yang tumbuh di antara mereka.'],
+  'Business Proposal': ['2022', 'Ahn Hyo-seop, Kim Se-jeong', '12 episode', 'SBS', 'Shin Ha-ri datang kencan buta menggantikan temannya, tapi lawan kencannya ternyata bos besar di kantornya sendiri.'],
+  'Welcome to Samdalri': ['2023', 'Ji Chang-wook, Shin Hye-sun', '16 episode', 'JTBC', 'Dua teman masa kecil yang berbeda latar bertemu lagi di desa Samdalri di Pulau Jeju dan mulai menata hidup bersama.'],
+  'Queen of Tears': ['2024', 'Kim Soo-hyun, Kim Ji-won', '16 episode', 'tvN', 'Pasangan suami istri yang pernikahannya mulai dingin diuji oleh krisis besar, lalu menemukan lagi alasan mereka saling jatuh cinta.'],
+  'Twenty-Five Twenty-One': ['2022', 'Kim Tae-ri, Nam Joo-hyuk', '16 episode', 'tvN', 'Atlet anggar remaja Na Hee-do bertemu Baek Yi-jin di tahun 1998 dan keduanya tumbuh dewasa bersama di tengah krisis ekonomi.'],
+  'A Time Called You': ['2023', 'Jeon Yeo-been, Ahn Hyo-seop', '12 episode', 'Netflix', 'Seorang perempuan yang masih berduka atas kekasihnya terbangun di tahun 1998 dan bertemu pria yang wajahnya persis sama.'],
+  'Youth of May': ['2021', 'Lee Do-hyun, Go Min-si', '12 episode', 'KBS2', 'Kisah cinta dokter muda dan perawat yang bertemu menjelang peristiwa Gwangju pada Mei 1980.'],
+  'King the Land': ['2023', 'Lee Jun-ho, Im Yoon-ah', '16 episode', 'JTBC', 'Pewaris grup hotel yang jarang tersenyum bertemu karyawati hotel yang selalu tersenyum, dan keduanya saling mengubah.'],
+  'Hometown Cha-Cha-Cha': ['2021', 'Shin Min-a, Kim Seon-ho', '16 episode', 'tvN', 'Dokter gigi dari Seoul membuka klinik di desa pesisir Gongjin dan bertemu Hong Du-sik, pria serba bisa di desa itu.'],
+  'Cheer Up': ['2022', 'Han Ji-hyun, Bae In-hyuk', '16 episode', 'SBS', 'Mahasiswa baru yang bergabung dengan klub cheerleading kampus menemukan teman, cinta, dan keberanian baru.'],
+  'Where Stars Land': ['2018', 'Lee Je-hoon, Chae Soo-bin', '32 episode (tayang 2 episode per malam)', 'SBS', 'Kisah cinta dua orang yang bekerja di Bandara Internasional Incheon.'],
+  'Perfect Crown': ['2025', 'IU, Byeon Woo-seok', '12 episode', 'MBC', 'Di Korea versi monarki konstitusional, putri dari keluarga kaya raya dan putra kedua keluarga kerajaan terikat pernikahan kontrak.'],
+  'Be With You': ['2018 (film)', 'Son Ye-jin, So Ji-sub', 'Film', '', 'Seorang istri yang telah meninggal kembali pada musim hujan, dan suami serta putranya mendapat waktu singkat bersamanya.'],
+  '20th Century Girl': ['2022 (film)', 'Kim Yoo-jung, Byeon Woo-seok', 'Film', 'Netflix', 'Pada 1999, Na Bo-ra memata-matai cinta pertama sahabatnya dan tanpa sadar ikut terseret ke kisah cinta pertamanya sendiri.'],
+  'On Your Wedding Day': ['2018 (film)', 'Kim Young-kwang, Park Bo-young', 'Film', '', 'Dua sahabat sejak SMA saling menyimpan rasa selama bertahun-tahun, hingga salah satunya mengabarkan akan menikah.'],
+  'Love Reset': ['2023 (film)', 'Kang Ha-neul, Jung So-min', 'Film', '', 'Pasangan yang hampir bercerai kehilangan ingatan tentang pertengkaran mereka dan harus menilai lagi hubungannya.']
+};
+
+</script>
+  <script>
+/* Topography v4 (Light Animated Theme): latar garis kontur terang & halus */
+(function () {
+  const D = {
+    color: '#d97706',
+    lineCount: 22,
+    lineWidth: 1.25,
+    elevation: 1.05,
+    foreground: 0.14,
+    tilt: 30,
+    speed: 0.24,
+    direction: 'forward',
+    glow: 0.22,
+    depthOfField: 0.35,
+    fog: 0.32,
+    hoverEffect: 'lift',
+    clickEffect: 'pulse'
+  };
+
+  const rgb = h => {
+    h = (h || '#d97706').replace('#', '');
+    if (h.length === 3) h = h.replace(/./g, '$&$&');
+    const n = parseInt(h, 16);
+    return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+  };
+
+  const noise = (a, b, t) =>
+    Math.sin(a * 0.011 + b * 0.9 + t * 0.38) * 0.56 +
+    Math.sin(a * 0.023 - b * 1.7 + t * 0.25) * 0.28 +
+    Math.sin(a * 0.047 + b * 2.3 - t * 0.44) * 0.16;
+
+  function mount(host, opts) {
+    const o = Object.assign({}, D, opts);
+    const c = document.createElement('canvas');
+    c.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;opacity:.85';
+    host.prepend(c);
+    const x = c.getContext('2d');
+    const baseCol = rgb(o.color);
+    const curCol = baseCol.slice();
+    let targetCol = baseCol.slice();
+    const BG = '247,245,240';
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let W = 0, H = 0, vis = true, t0 = performance.now(), pulses = [];
+    const m = { x: -999, y: -999, tx: -999, ty: -999 };
+
+    function setColor(hex) {
+      if (!hex) { targetCol = baseCol.slice(); return; }
+      targetCol = rgb(hex);
+    }
+
+    function size() {
+      const dpr = Math.min(devicePixelRatio || 1, 2);
+      const r = host.getBoundingClientRect();
+      W = r.width; H = r.height;
+      c.width = W * dpr; c.height = H * dpr;
+      x.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    function frame(now) {
+      const t = (now - t0) / 1000, dir = o.direction === 'backward' ? -1 : 1;
+      x.clearRect(0, 0, W, H);
+      m.x += (m.tx - m.x) * 0.12;
+      m.y += (m.ty - m.y) * 0.12;
+      for (let i = 0; i < 3; i++) curCol[i] += (targetCol[i] - curCol[i]) * 0.04;
+      const R = curCol[0] | 0, G = curCol[1] | 0, B = curCol[2] | 0;
+
+      const n = o.lineCount, top = H * (0.48 - o.tilt / 100), bot = H * 1.04;
+      const s = t * o.speed * dir, k = Math.floor(s), f = s - k;
+      const amp = H * 0.1 * o.elevation, step = Math.max(8, W / 100);
+      pulses = pulses.filter(p => now - p.t < 2400);
+
+      for (let i = 0; i < n; i++) {
+        const d = (i + f) / n;
+        const yd = top + (bot - top) * Math.pow(d, 1.72);
+        const r = i - k;
+        const a = (1 - o.fog * Math.pow(1 - d, 1.3)) * (1 - o.depthOfField * 0.45 * (1 - d)) * Math.min(1, d * 10) * 0.42;
+        const pts = [];
+        for (let px = -step; px <= W + step; px += step) {
+          let y = yd - noise(px, r, t) * amp * (0.32 + d * 0.88);
+          if (o.hoverEffect === 'lift') {
+            const dx = px - m.x, dy = yd - m.y;
+            y -= 62 * Math.exp(-(dx * dx + dy * dy) / (2 * 145 * 145));
+          }
+          if (o.clickEffect === 'pulse') {
+            for (const p of pulses) {
+              const age = (now - p.t) / 1000;
+              const rr = Math.hypot(px - p.x, yd - p.y);
+              y -= 42 * Math.exp(-Math.pow(rr - age * 320, 2) / (2 * 44 * 44)) * Math.exp(-age * 1.4);
+            }
+          }
+          pts.push(px, y);
+        }
+        x.beginPath();
+        for (let j = 0; j < pts.length; j += 2) j ? x.lineTo(pts[j], pts[j + 1]) : x.moveTo(pts[j], pts[j + 1]);
+        x.lineTo(W + step, H + 30); x.lineTo(-step, H + 30); x.closePath();
+        x.fillStyle = 'rgba(' + BG + ',' + o.foreground + ')';
+        x.fill();
+        x.beginPath();
+        for (let j = 0; j < pts.length; j += 2) j ? x.lineTo(pts[j], pts[j + 1]) : x.moveTo(pts[j], pts[j + 1]);
+        x.strokeStyle = 'rgba(' + R + ',' + G + ',' + B + ',' + a.toFixed(3) + ')';
+        x.lineWidth = o.lineWidth * (0.5 + d * 0.85);
+        x.shadowColor = 'rgba(' + R + ',' + G + ',' + B + ',0.35)';
+        x.shadowBlur = o.glow * 10 * d;
+        x.stroke();
+        x.shadowBlur = 0;
+      }
+    }
+
+    function loop(now) { if (vis) frame(now); requestAnimationFrame(loop); }
+    size();
+    new ResizeObserver(() => { size(); if (reduce) frame(performance.now()); }).observe(host);
+    new IntersectionObserver(e => { vis = e[0].isIntersecting; }).observe(host);
+    addEventListener('pointermove', e => {
+      const r = host.getBoundingClientRect();
+      m.tx = e.clientX - r.left;
+      m.ty = e.clientY - r.top;
+    });
+    addEventListener('pointerdown', e => {
+      const r = host.getBoundingClientRect();
+      if (e.clientY >= r.top && e.clientY <= r.bottom) {
+        pulses.push({ x: e.clientX - r.left, y: e.clientY - r.top, t: performance.now() });
+      }
+    });
+    document.addEventListener('pointerleave', () => { m.tx = m.ty = -999; });
+    if (reduce) frame(performance.now()); else requestAnimationFrame(loop);
+
+    return { setColor, pulse: (px, py) => pulses.push({ x: px, y: py, t: performance.now() }) };
+  }
+
+  window.Topography = { mount };
+  const go = () => {
+    const h = document.getElementById('hero');
+    if (h && !h.dataset.topo) {
+      h.dataset.topo = 1;
+      window.__topo = mount(h, {});
+    }
+  };
+  document.readyState === 'loading' ? addEventListener('DOMContentLoaded', go) : go();
+})();
+
+</script>
+  <script>
+/* ============================================================
+   Drakor List Ferdy — Local-First + AsianWiki Reference Engine
+   ============================================================ */
+
+const BASE_GENRES = [
+  { id: 'romance', n: 'Romance / Melo', s: 'Romance', e: '💗', c: '#ff4d6d', rgb: '255,77,109', l: "Lovely Runner|Our Beloved Summer|Head Over Heels|Love Next Door|Melo Movie|Business Proposal|My Youth|Welcome to Samdalri|Queen of Tears|Mr. Plankton|What Comes After Love|Tastefully Yours|The Nice Guy|May I Help You|Spring of Youth|Love Your Enemy|Love All Play|Love Reset (Film)|Love Take Two|Hear Me: Our Summer|On Your Wedding Day (Film)|Be With You (Film)|Would You Marry Me (Film)|Twenty-Five Twenty-One|You Are the Apple of My Eye (Film)|A Time Called You|Summer Strike|20th Century Girl (Film)|Beautiful Summer|Where Stars Land|Our Written Seoul|Youth of May|Seasons of Blossom|Surely Tomorrow|Can This Love Be Translated|Brewing Love|Even If This Love Disappears from the World Tonight (Film)|Family by Choice|Our Universe|Once We Were Us (Film)|King the Land|In Your Radiant Season|Siren's Kiss|We Are All Trying Here|Perfect Crown|Number One (Film)|Sold Out on You|Filling for Love|Hometown Cha-Cha-Cha|My Royal Nemesis|Cheer Up|See You at Work Tomorrow|Our Sticky Love|A Love Other Than Yours" },
+  { id: 'thriller', n: 'Thriller / Psychological', s: 'Thriller', e: '🔪', c: '#f43f5e', rgb: '244,63,94', l: "A Killer's Paradox|Beyond the Bar|He Is Psychometric|Big Mouth|Karma|Pyramid Game|Hyper Knife|The Manipulated|Midnight Runners (Film)|Hunter with a Scalpel|Alice: The Final Weapon|Collector (Film)|Revolver (Film)|Squid Game 2|Squid Game 3|The Frog|Night Has Come|Unlocked|Project Y|Family Matters|Kill Boksoon|The Glory|The Affair Was Just the Beginning|Little Women" },
+  { id: 'action', n: 'Action / Crime', s: 'Action', e: '💥', c: '#ea580c', rgb: '234,88,12', l: "Happiness|The Worst of Evil|Trigger|Mercy for None|Taxi Driver|Taxi Driver 2|Taxi Driver 3|The Player|The Player 2|The K2|Vagabond|My Name|Bloodhounds|Mad Dog|Vigilante|Brave Citizen|Time to Hunt (Film)|Escape|Chief Detective|Officer Black Belt|Extreme Job (Film)|Bad and Crazy|Money Heist: Korea|Money Heist: Korea 2|Gangnam B-Side|Ballerina (Film)|Emergency Declaration (Film)|Shark: The Storm|Shark: The Storm 2|A Shop for Killers|Good Boy|Butterfly|Yadang: The Snitch (Film)|Villains|Rugal|Bloodhounds 2|Humint (Film)|Gold Land|Fifties Professionals|Agent Kim Reactivated|Tempest|A Shop for Killers 2|A Bona Fide Killer|Flex X Cop" },
+  { id: 'horror', n: 'Horror / Supernatural', s: 'Horror', e: '👻', c: '#7c3aed', rgb: '124,58,237', l: "All of Us Are Dead|The Uncanny Counter|Gyeongseong Creature|Gyeongseong Creature 2|Oh My Ghost Client|Goblin|Hi-Five|Moving|Alchemy of Souls|Alchemy of Souls 2|Cashero|Connect|Queen Woo|Death's Game|No Tail No Tell|The Wonder Fools|If Wishes Could Kill|Sweet Home|Sweet Home 2|Sweet Home 3|Island|Island 2|The Legend of Kitchen Soldier|The East Palace|Colony|Tomorrow|Francesca Next Door|Dead-End Job|The Remarried Empress" },
+  { id: 'school', n: 'School / Youth', s: 'School', e: '🎒', c: '#0284c7', rgb: '2,132,199', l: "Study Group|Weak Hero Class|Weak Hero Class 2|Undercover High School|High School Return of a Gangster|Revenge of Others|Friendly Rivalry|One High School Heroes|Spirit Fingers|The Winning Try|School 2021|Teach You a Lesson" },
+  { id: 'medical', n: 'Investigation / Law / Medical', s: 'Law/Med', e: '⚖️', c: '#059669', rgb: '5,150,105', l: "Vincenzo|Dr. John|D.P.|D.P. 2|The First Responders|The First Responders 2|Resident Playbook|The Trauma Code|Daily Dose of Sunshine|Move to Heaven|S-Line|Connection|The Art of Sarah|Face Me|Bloody Flower|The Judge Returns|Partner for Justice|Partner for Justice 2|Climax|Phantom Lawyer|The Scarecrow|Husbands in Action|Doctor on the Edge|The Apartment Job|Ghost Doctor|Pro Bono|Doctor X|The Blue Road" }
+];
+
+const MOODS = ['', 'Meh…', 'Lumayan', 'Seru!', 'Nagih banget!', 'Masterpiece!'];
+const STATUS_MAP = {
+  completed: { label: 'Selesai', short: '✓ Selesai', cls: 'new' },
+  watching: { label: 'Lagi Nonton', short: '▶ Nonton', cls: 'watch' },
+  plan: { label: 'Watchlist', short: '◷ Watchlist', cls: 'plan' },
+  dropped: { label: 'Drop', short: '✕ Drop', cls: 'drop' }
+};
+
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+
+// ===== Local-First Storage (no sync server required!) =====
+const ls = {
+  get(k, d) {
+    try {
+      const v = localStorage.getItem(k);
+      return v == null ? d : JSON.parse(v);
+    } catch { return d; }
+  },
+  set(k, v) {
+    try { localStorage.setItem(k, JSON.stringify(v)); } catch {}
+  }
+};
+
+let customGenres = ls.get('dk_genres', []); // [{id, n, s, e, c, rgb}]
+let extra = ls.get('dk_extra', []);         // [{t, g, addedAt}]
+let meta = ls.get('dk_meta', {});           // {[title]: {r, fav, note, cp, th, thv, status, epCur, epTot, p, movedTo}}
+let hidden = ls.get('dk_hidden', []);       // [title]
+let activeFilter = 'all';
+let sortMode = ls.get('dk_sort', 'default');
+let viewMode = ls.get('dk_view', 'carousel');
+
+const hexToRgb = h => {
+  h = (h || '#f5b942').replace('#', '');
+  if (h.length === 3) h = h.replace(/./g, '$&$&');
+  const n = parseInt(h, 16) || 0xf5b942;
+  return `${(n >> 16) & 255},${(n >> 8) & 255},${n & 255}`;
+};
+
+const allGenres = () => [
+  ...BASE_GENRES,
+  ...customGenres.map(g => ({ ...g, l: '', custom: true, rgb: g.rgb || hexToRgb(g.c) }))
+];
+const findGenre = id => allGenres().find(g => g.id === id) || BASE_GENRES[0];
+
+const isFilm = t => /\(film\)/i.test(t);
+const clean = t => String(t || '').replace(/\s*\(film\)/i, '').trim();
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const norm = x => String(x || '').toLowerCase().replace(/[^a-z0-9\u00c0-\uffff\uac00-\ud7af]/g, '');
+
+// Convert window.PROFIL entry (array or rich object) to unified object
+function getLocalProfile(t) {
+  const raw = (window.PROFIL || {})[clean(t)];
+  if (!raw) return null;
+  if (Array.isArray(raw)) {
+    const epNum = parseInt(String(raw[2] || '').match(/\d+/)?.[0] || 0, 10) || 0;
+    return {
+      v: 3, loc: 1,
+      tahun: raw[0] || '',
+      pemeran: raw[1] || '',
+      episode: raw[2] || '',
+      epTotal: epNum,
+      platform: raw[3] || '',
+      sinopsis: raw[4] || '',
+      aw: ''
+    };
+  }
+  return { v: 3, loc: 1, ...raw };
+}
+
+function getProfile(t) {
+  const m = meta[t] || {};
+  const lp = getLocalProfile(t);
+  if (m.p && (m.p.custom || m.p.pick || m.p.v >= 3)) return { ...(lp || {}), ...m.p };
+  return m.p || lp || {};
+}
+
+const posterUrl = t => {
+  const m = meta[t] || {};
+  const p = getProfile(t);
+  return m.cp || p.i || (m.thv === 3 ? m.th : '') || '';
+};
+
+const getStatus = t => (meta[t] && meta[t].status) || 'completed';
+const getEpTotal = t => {
+  const m = meta[t] || {};
+  const p = getProfile(t);
+  if (m.epTot) return +m.epTot;
+  if (p.epTotal) return +p.epTotal;
+  const match = String(p.episode || '').match(/\d+/);
+  return match ? +match[0] : 0;
+};
+const getYear = t => {
+  const p = getProfile(t);
+  const m = String(p.tahun || '').match(/\d{4}/);
+  return m ? +m[0] : 0;
+};
+
+const awSearchUrl = t => 'https://asianwiki.com/index.php?title=Special:Search&search=' + encodeURIComponent(clean(t));
+const getAwUrl = t => {
+  const p = getProfile(t);
+  return p.aw || p.u || awSearchUrl(t);
+};
+
+// Build list of dramas belonging to a genre (supports moving built-in dramas to another genre!)
+function rawList(g) {
+  const out = [];
+  const seen = new Set();
+
+  // Base items originally in this genre (unless hidden or moved)
+  if (g.l) {
+    for (const t of g.l.split('|')) {
+      if (!t || hidden.includes(t)) continue;
+      const movedTo = meta[t] && meta[t].movedTo;
+      if (movedTo && movedTo !== g.id) continue;
+      if (!seen.has(t.toLowerCase())) {
+        seen.add(t.toLowerCase());
+        out.push({ t, g: g.id, u: 0, addedAt: 0 });
+      }
+    }
+  }
+
+  // Built-in items moved INTO this genre from another genre
+  for (const bg of BASE_GENRES) {
+    if (bg.id === g.id || !bg.l) continue;
+    for (const t of bg.l.split('|')) {
+      if (!t || hidden.includes(t)) continue;
+      if (meta[t] && meta[t].movedTo === g.id && !seen.has(t.toLowerCase())) {
+        seen.add(t.toLowerCase());
+        out.push({ t, g: g.id, u: 0, addedAt: meta[t].editedAt || 0 });
+      }
+    }
+  }
+
+  // User-added items
+  for (const x of extra) {
+    if (x.g === g.id && !hidden.includes(x.t) && !seen.has(x.t.toLowerCase())) {
+      seen.add(x.t.toLowerCase());
+      out.push({ t: x.t, g: g.id, u: 1, addedAt: x.addedAt || 1 });
+    }
+  }
+
+  return out;
+}
+
+function passFilter(x) {
+  const m = meta[x.t] || {};
+  const st = m.status || 'completed';
+  if (activeFilter === 'film') return isFilm(x.t);
+  if (activeFilter === 'serial') return !isFilm(x.t);
+  if (activeFilter === 'rated') return !!m.r;
+  if (activeFilter === 'fav') return !!(m.fav || m.r === 5);
+  if (activeFilter === 'watching') return st === 'watching';
+  if (activeFilter === 'completed') return st === 'completed';
+  if (activeFilter === 'plan') return st === 'plan';
+  return true;
+}
+
+function sortItems(items) {
+  const arr = [...items];
+  if (sortMode === 'az') arr.sort((a, b) => clean(a.t).localeCompare(clean(b.t)));
+  else if (sortMode === 'za') arr.sort((a, b) => clean(b.t).localeCompare(clean(a.t)));
+  else if (sortMode === 'rating') arr.sort((a, b) => ((meta[b.t]?.r || 0) - (meta[a.t]?.r || 0)) || clean(a.t).localeCompare(clean(b.t)));
+  else if (sortMode === 'year') arr.sort((a, b) => (getYear(b.t) - getYear(a.t)) || clean(a.t).localeCompare(clean(b.t)));
+  else if (sortMode === 'newest') arr.sort((a, b) => (b.addedAt || 0) - (a.addedAt || 0));
+  return arr;
+}
+
+const list = g => sortItems(rawList(g).filter(passFilter));
+const allItems = () => {
+  const out = [];
+  allGenres().forEach(g => rawList(g).forEach(x => out.push({ ...x, gn: g.n, gs: g.s, ge: g.e, gc: g.c })));
+  return out;
+};
+
+// ===== Confetti & Web Audio =====
+const fxC = $('#fx'), fx = fxC.getContext('2d');
+let parts = [];
+function sizeFx() {
+  const d = Math.min(devicePixelRatio || 1, 2);
+  fxC.width = innerWidth * d; fxC.height = innerHeight * d;
+  fx.setTransform(d, 0, 0, d, 0, 0);
+}
+sizeFx(); addEventListener('resize', sizeFx);
+
+function burst(x, y, colors, n = 26) {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  for (let i = 0; i < n; i++) {
+    const a = Math.random() * Math.PI * 2, sp = 2.4 + Math.random() * 6.5;
+    parts.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 2.4, s: 4 + Math.random() * 4.5, c: colors[i % colors.length], life: 1, r: Math.random() * 6, vr: (Math.random() - .5) * .25 });
+  }
+  if (!burst.on) { burst.on = 1; requestAnimationFrame(tickFx); }
+}
+function tickFx() {
+  fx.clearRect(0, 0, innerWidth, innerHeight);
+  parts = parts.filter(p => p.life > 0);
+  for (const p of parts) {
+    p.x += p.vx; p.y += p.vy; p.vy += .18; p.vx *= .985; p.r += p.vr; p.life -= .02;
+    fx.save(); fx.globalAlpha = Math.max(0, p.life); fx.translate(p.x, p.y); fx.rotate(p.r);
+    fx.fillStyle = p.c; fx.fillRect(-p.s / 2, -p.s / 2, p.s, p.s * .65); fx.restore();
+  }
+  if (parts.length) requestAnimationFrame(tickFx); else burst.on = 0;
+}
+
+let actx;
+function playTick(freq = 540, dur = .03, vol = .035) {
+  try {
+    if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
+    if (actx.state === 'suspended') actx.resume();
+    const o = actx.createOscillator(), g = actx.createGain();
+    o.type = 'triangle'; o.frequency.value = freq; g.gain.value = vol;
+    o.connect(g); g.connect(actx.destination); o.start();
+    g.gain.exponentialRampToValueAtTime(.0001, actx.currentTime + dur); o.stop(actx.currentTime + dur);
+  } catch {}
+}
+
+function toast(msg) {
+  const t = $('#toast');
+  t.textContent = msg; t.classList.add('on');
+  clearTimeout(toast.h);
+  toast.h = setTimeout(() => t.classList.remove('on'), 2600);
+}
+
+// ===== Theme Accent Sync =====
+function setAccent(gid) {
+  const g = allGenres().find(x => x.id === gid);
+  const c = g ? g.c : '#f5b942';
+  const rgb = g ? (g.rgb || hexToRgb(g.c)) : '245,185,66';
+  document.documentElement.style.setProperty('--accent', c);
+  document.documentElement.style.setProperty('--accent-rgb', rgb);
+  if (window.__topo && window.__topo.setColor) window.__topo.setColor(c);
+}
+
+// ===== Count-up & Stats =====
+function countTo(el, val) {
+  if (!el) return;
+  const from = parseInt(el.textContent, 10) || 0;
+  if (from === val) { el.textContent = val; return; }
+  const start = performance.now(), dur = 400;
+  const step = now => {
+    const p = Math.min(1, (now - start) / dur), e = 1 - Math.pow(1 - p, 3);
+    el.textContent = Math.round(from + (val - from) * e);
+    if (p < 1) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+
+function updateStats() {
+  const all = allItems();
+  const flm = all.filter(x => isFilm(x.t)).length;
+  const fav = all.filter(x => meta[x.t] && (meta[x.t].fav || meta[x.t].r === 5)).length;
+  countTo($('#total'), all.length);
+  countTo($('#genreCount'), allGenres().length);
+  countTo($('#st-tot'), all.length);
+  countTo($('#st-ser'), all.length - flm);
+  countTo($('#st-flm'), flm);
+  countTo($('#st-fav'), fav);
+  $('#take').textContent = all.length + 1;
+}
+
+// ===== Card & Table Row Builders =====
+function cardHtml(g, x, i) {
+  const m = meta[x.t] || {};
+  const fav = !!m.fav;
+  const u = posterUrl(x.t);
+  const st = m.status || 'completed';
+  const epTot = getEpTotal(x.t);
+  const epCur = m.epCur || 0;
+  const showProg = st === 'watching' && epTot > 0;
+  const pct = showProg ? Math.min(100, Math.round((epCur / epTot) * 100)) : 0;
+
+  return `<div class="card${u ? ' has' : ''}" role="button" tabindex="0" data-g="${esc(g.id)}" data-t="${esc(x.t)}" style="--gc:${g.c};--gcrgb:${g.rgb || hexToRgb(g.c)}${u ? `;--bg:url('${esc(u)}')` : ''}">
+    <span class="wm" aria-hidden="true">${g.e}</span>
+    <div class="card-top">
+      <b>${esc(clean(x.t))}</b>
+      <button type="button" class="fav-btn${fav ? ' on' : ''}" data-fav="${esc(x.t)}" aria-label="${fav ? 'Hapus dari favorit' : 'Tandai favorit'}">${fav ? '♥' : '♡'}</button>
+    </div>
+    <div class="card-bot">
+      ${showProg ? `<div class="ep-bar" title="Episode ${epCur}/${epTot}"><span style="width:${pct}%"></span></div>` : ''}
+      <i>
+        ${isFilm(x.t) ? '<span class="tag gold">Film</span>' : ''}
+        ${st !== 'completed' ? `<span class="tag ${STATUS_MAP[st].cls}">${STATUS_MAP[st].short}</span>` : ''}
+        ${x.u ? '<span class="tag new">Baru</span>' : ''}
+        ${m.r ? `<span class="st-txt">${'★'.repeat(m.r)}</span>` : `<span>${getYear(x.t) || '#' + (i + 1)}</span>`}
+      </i>
+    </div>
+  </div>`;
+}
+
+function tableHtml(g, items) {
+  return `<div class="aw-table-wrap"><table class="aw-table">
+    <thead><tr>
+      <th>Judul / Hangul</th><th>Tahun</th><th>Episode</th><th>Jaringan</th><th>Status</th><th>Rating</th>
+    </tr></thead>
+    <tbody>
+      ${items.map(x => {
+        const m = meta[x.t] || {};
+        const p = getProfile(x.t);
+        const u = posterUrl(x.t);
+        const st = m.status || 'completed';
+        const epTot = getEpTotal(x.t);
+        const epTxt = isFilm(x.t) ? 'Film' : (epTot && m.epCur ? `${m.epCur}/${epTot} ep` : (p.episode || '—'));
+        return `<tr data-g="${esc(g.id)}" data-t="${esc(x.t)}">
+          <td><div class="aw-td-title">
+            <div class="aw-thumb"${u ? ` style="background-image:url('${esc(u)}')"` : ''}>${u ? '' : g.e}</div>
+            <div><b>${esc(clean(x.t))}</b><small>${esc(p.hangul || (isFilm(x.t) ? 'Film Korea' : 'Drama Korea'))}</small></div>
+          </div></td>
+          <td>${esc(getYear(x.t) || '—')}</td>
+          <td>${esc(epTxt)}</td>
+          <td>${esc(p.platform || '—')}</td>
+          <td><span class="tag ${STATUS_MAP[st].cls}">${STATUS_MAP[st].short}</span></td>
+          <td class="aw-stars">${m.r ? '★'.repeat(m.r) : '<span style="color:var(--dim)">—</span>'}</td>
+        </tr>`;
+      }).join('')}
+    </tbody>
+  </table></div>`;
+}
+
+// ===== Build Nav & Genre Chips =====
+function buildNavAndChips() {
+  const gs = allGenres();
+  $('#nav').innerHTML = gs.map(g => `<a href="#${esc(g.id)}"><span>${g.e}</span>${esc(g.s)}</a>`).join('') + '<a href="#tambah"><span>＋</span>Tambah</a>';
+  const curFg = $('#fg').value || gs[0].id;
+  $('#fg').innerHTML = gs.map(g => `<option value="${esc(g.id)}">${esc(g.n)}</option>`).join('');
+  $('#fg').value = gs.some(g => g.id === curFg) ? curFg : gs[0].id;
+  $('#chips').innerHTML = gs.map(g => `<button type="button" class="chip" data-g="${esc(g.id)}">${g.e} ${esc(g.s)}</button>`).join('');
+  syncChips();
+}
+
+function syncChips() {
+  $$('#chips .chip').forEach(c => c.classList.toggle('on', c.dataset.g === $('#fg').value));
+  const fl = $('#ff').checked;
+  $('#seg').classList.toggle('film', fl);
+  $$('#seg button').forEach(b => b.classList.toggle('on', (b.dataset.f === '1') === fl));
+}
+
+// ===== Render Catalog =====
+function render() {
+  buildNavAndChips();
+  const mount = $('#catalogMount');
+  mount.innerHTML = '';
+  document.body.classList.toggle('mode-grid', viewMode === 'grid');
+  document.body.classList.toggle('mode-table', viewMode === 'table');
+  $$('.vtoggle button').forEach(b => b.classList.toggle('on', b.dataset.mode === viewMode));
+  $('#sortSel').value = sortMode;
+
+  const frag = document.createDocumentFragment();
+  allGenres().forEach(g => {
+    const items = list(g);
+    const tot = rawList(g).length;
+    const s = document.createElement('section');
+    s.className = 'genre';
+    s.id = g.id;
+    s.style.setProperty('--gc', g.c);
+    s.style.setProperty('--gcrgb', g.rgb || hexToRgb(g.c));
+
+    let bodyHtml = '';
+    if (!items.length) {
+      bodyHtml = `<p class="empty-genre">Belum ada judul yang cocok di genre ${esc(g.s)}.</p>`;
+    } else if (viewMode === 'table') {
+      bodyHtml = tableHtml(g, items);
+    } else {
+      bodyHtml = `<div class="row">${items.map((x, i) => cardHtml(g, x, i)).join('')}</div>`;
+    }
+
+    s.innerHTML = `<div class="gh">
+      <div class="gh-l">
+        <h2><span class="gdot"></span>${g.e} ${esc(g.n)}</h2>
+        <small>${items.length}${items.length !== tot ? ' / ' + tot : ''} judul</small>
+      </div>
+      <div class="gh-r">
+        <button type="button" class="add-mini" data-add-g="${esc(g.id)}">＋ Tambah</button>
+        <button type="button" class="arr" data-dir="-1" aria-label="Geser kiri ${esc(g.s)}">‹</button>
+        <button type="button" class="arr" data-dir="1" aria-label="Geser kanan ${esc(g.s)}">›</button>
+      </div>
+    </div>${bodyHtml}`;
+    frag.appendChild(s);
+  });
+
+  mount.appendChild(frag);
+  updateStats();
+
+  const pb = $('#pulih');
+  pb.hidden = !hidden.length;
+  pb.textContent = `Pulihkan ${hidden.length} drakor terhapus`;
+
+  $$('.card:not(.has)').forEach(c => cio.observe(c));
+  init3d();
+  bindDrag();
+  doSearch();
+  spy();
+}
+
+// ===== Scroll-Spy & Progress Rail =====
+function spy() {
+  const secs = [...$$('.genre'), $('#tambah')];
+  const dh = document.documentElement.scrollHeight - innerHeight;
+  const bar = dh > 0 ? Math.min(100, Math.max(0, (scrollY / dh) * 100)) : 0;
+  $('#prog').style.width = bar.toFixed(1) + '%';
+
+  const mid = innerHeight * 0.36;
+  let active = allGenres()[0]?.id || 'romance';
+  if (scrollY + innerHeight >= document.documentElement.scrollHeight - 80) active = 'tambah';
+  else for (const s of secs) if (s.getBoundingClientRect().top <= mid) active = s.id;
+  $$('.nav a').forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + active));
+  setAccent(active === 'tambah' ? null : active);
+}
+let spyTick = 0;
+addEventListener('scroll', () => { if (!spyTick) { spyTick = 1; requestAnimationFrame(() => { spyTick = 0; spy(); }); } }, { passive: true });
+
+// ===== Pointer Tilt & Glow =====
+document.addEventListener('pointermove', e => {
+  const c = e.target.closest && e.target.closest('.card');
+  if (!c) return;
+  const r = c.getBoundingClientRect(), px = e.clientX - r.left, py = e.clientY - r.top;
+  c.style.setProperty('--x', px + 'px');
+  c.style.setProperty('--y', py + 'px');
+  if (viewMode === 'grid') {
+    const dx = (px / r.width - .5) * 2, dy = (py / r.height - .5) * 2;
+    c.style.setProperty('--rx', (-dy * 7).toFixed(2) + 'deg');
+    c.style.setProperty('--ry2', (dx * 8).toFixed(2) + 'deg');
+    c.style.setProperty('--sc2', '1.025');
+  }
+});
+document.addEventListener('pointerout', e => {
+  const c = e.target.closest && e.target.closest('.card');
+  if (c && !c.contains(e.relatedTarget)) {
+    c.style.setProperty('--rx', '0deg'); c.style.setProperty('--ry2', '0deg'); c.style.setProperty('--sc2', '1');
+  }
+});
+
+// ===== 3D Carousel =====
+const R3 = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+function tilt(row) {
+  if (viewMode !== 'carousel') return;
+  const half = row.clientWidth / 2, mid = row.scrollLeft + half;
+  [...row.children].forEach((c, i) => {
+    if (!row._c || row._c[i] == null) return;
+    const t = Math.max(-1.6, Math.min(1.6, (row._c[i] - mid) / half)), a = Math.abs(t);
+    c.style.setProperty('--ry', (-t * 28).toFixed(1) + 'deg');
+    c.style.setProperty('--tz', (-a * 130).toFixed(0) + 'px');
+    c.style.setProperty('--sc', (1 - a * .065).toFixed(3));
+    c.style.setProperty('--f', Math.max(0, 1 - a * 1.4).toFixed(3));
+  });
+}
+function init3d() {
+  if (!R3 || viewMode !== 'carousel') return;
+  $$('.row').forEach(row => {
+    row._c = [...row.children].map(c => c.offsetLeft + c.offsetWidth / 2);
+    if (!row._b) {
+      row._b = 1;
+      row.addEventListener('scroll', () => { if (!row._p) { row._p = 1; requestAnimationFrame(() => { row._p = 0; tilt(row); }); } }, { passive: true });
+    }
+    tilt(row);
+  });
+}
+function bindDrag() {
+  $$('.row').forEach(row => {
+    if (row._dg || viewMode !== 'carousel') return;
+    row._dg = 1;
+    let down = false, sx = 0, sl = 0, moved = false;
+    row.addEventListener('pointerdown', e => {
+      if (e.pointerType !== 'mouse' || e.button !== 0) return;
+      down = true; moved = false; sx = e.clientX; sl = row.scrollLeft;
+    });
+    addEventListener('pointermove', e => {
+      if (!down) return;
+      const dx = e.clientX - sx;
+      if (Math.abs(dx) > 6) { moved = true; row.classList.add('dragging'); row.scrollLeft = sl - dx * 1.25; }
+    });
+    addEventListener('pointerup', () => {
+      if (!down) return; down = false;
+      if (moved) setTimeout(() => row.classList.remove('dragging'), 40);
+    });
+  });
+}
+addEventListener('resize', init3d);
+
+$('#main').addEventListener('wheel', e => {
+  if (viewMode !== 'carousel') return;
+  const row = e.target.closest('.row');
+  if (!row || Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
+  const d = e.deltaY * (e.deltaMode === 1 ? 33 : 1) * 1.7, max = row.scrollWidth - row.clientWidth;
+  if ((d > 0 && row.scrollLeft < max - 1) || (d < 0 && row.scrollLeft > 1)) { e.preventDefault(); row.scrollLeft += d; }
+}, { passive: false });
+
+// ===== Filter, Sort & View Controls =====
+$('#fchips').onclick = e => {
+  const b = e.target.closest('.fchip'); if (!b) return;
+  activeFilter = b.dataset.fl;
+  $$('.fchip').forEach(x => x.classList.toggle('on', x === b));
+  render();
+};
+$('#sortSel').onchange = e => {
+  sortMode = e.target.value; ls.set('dk_sort', sortMode); render();
+};
+$$('.vtoggle button').forEach(b => b.onclick = () => {
+  viewMode = b.dataset.mode; ls.set('dk_view', viewMode); render();
+});
+
+// ===== Delegated Clicks inside #main =====
+$('#main').addEventListener('click', e => {
+  const addMini = e.target.closest('.add-mini');
+  if (addMini) {
+    $('#fg').value = addMini.dataset.addG; syncChips();
+    document.getElementById('tambah').scrollIntoView({ behavior: 'smooth' });
+    setTimeout(() => $('#ft').focus(), 380);
+    return;
+  }
+  const arr = e.target.closest('.arr');
+  if (arr) {
+    const row = arr.closest('.genre').querySelector('.row');
+    if (row) row.scrollBy({ left: +arr.dataset.dir * Math.max(400, row.clientWidth * .68), behavior: 'smooth' });
+    return;
+  }
+  const favB = e.target.closest('.fav-btn');
+  if (favB) {
+    e.stopPropagation();
+    const t = favB.dataset.fav, m = meta[t] || (meta[t] = {});
+    m.fav = !m.fav; ls.set('dk_meta', meta);
+    if (m.fav) {
+      const r = favB.getBoundingClientRect();
+      burst(r.left + r.width / 2, r.top + r.height / 2, ['#ff4d6d', '#f5b942', '#fff'], 14);
+      playTick(880, .05, .04);
+      toast('Favorit: ' + clean(t));
+    }
+    $$(`.fav-btn[data-fav="${CSS.escape(t)}"]`).forEach(b => { b.classList.toggle('on', m.fav); b.textContent = m.fav ? '♥' : '♡'; });
+    updateStats();
+    return;
+  }
+  const tr = e.target.closest('.aw-table tbody tr');
+  if (tr) { openProfile(tr.dataset.t, tr.dataset.g); return; }
+  const c = e.target.closest('.card');
+  if (c && !e.target.closest('.row.dragging')) openProfile(c.dataset.t, c.dataset.g);
+});
+$('#main').addEventListener('keydown', e => {
+  if ((e.key === 'Enter' || e.key === ' ') && e.target.classList?.contains('card')) {
+    e.preventDefault(); openProfile(e.target.dataset.t, e.target.dataset.g);
+  }
+});
+
+// ===== Live Search (searches title, Hangul, cast, director, year!) =====
+function matchItem(x, q) {
+  const p = getProfile(x.t);
+  const hay = [clean(x.t), p.hangul, p.pemeran, p.sutradara, p.penulis, p.platform, p.tahun].filter(Boolean).join(' ');
+  return norm(hay).includes(q);
+}
+function doSearch() {
+  const rawQ = $('#q').value.trim();
+  const q = norm(rawQ);
+  const box = $('#hasil');
+  if (!q) { box.innerHTML = ''; return; }
+  const hits = [];
+  allGenres().forEach(g => rawList(g).forEach(x => { if (matchItem(x, q)) hits.push([g, x]); }));
+  if (!hits.length) {
+    box.innerHTML = `<div class="nf">
+      <b>"${esc(rawQ)}" belum ada di koleksimu</b>
+      <span>Tambahkan langsung ke daftar atau cari dulu referensinya di AsianWiki.</span>
+      <div class="nf-btns">
+        <button type="button" class="btn p sm" id="nfAdd">＋ Tambah "${esc(rawQ)}"</button>
+        <a class="btn g sm" href="${esc(awSearchUrl(rawQ))}" target="_blank" rel="noopener">↗ Cari di AsianWiki</a>
+      </div>
+    </div>`;
+    $('#nfAdd').onclick = () => {
+      $('#ft').value = rawQ;
+      $('#quickAwSearch').href = awSearchUrl(rawQ);
+      document.getElementById('tambah').scrollIntoView({ behavior: 'smooth' });
+      setTimeout(() => $('#ft').focus(), 380);
+    };
+    return;
+  }
+  box.innerHTML = `<p class="cnt">${hits.length} judul ketemu</p><div class="res">${hits.map(([g, x], i) => cardHtml(g, x, i)).join('')}</div>`;
+  box.querySelectorAll('.card:not(.has)').forEach(c => cio.observe(c));
+}
+$('#q').addEventListener('input', doSearch);
+
+// ===== Add Drama Form (Quick + Full AsianWiki + Auto-fill!) =====
+$('#chips').onclick = e => { const c = e.target.closest('.chip'); if (c) { $('#fg').value = c.dataset.g; syncChips(); } };
+$('#seg').onclick = e => { const b = e.target.closest('button'); if (b) { $('#ff').checked = b.dataset.f === '1'; syncChips(); } };
+$('#ft').addEventListener('input', () => {
+  const v = $('#ft').value.trim();
+  $('#quickAwSearch').href = v ? awSearchUrl(v) : 'https://asianwiki.com/';
+});
+
+$('#autoFillBtn').onclick = async () => {
+  const raw = $('#ft').value.trim();
+  if (!raw) { toast('Isi judul drakor dulu ya'); $('#ft').focus(); return; }
+  const status = $('#fetchStatus');
+  status.textContent = 'Mencari info di AsianWiki & TMDB...';
+  $('#autoFillBtn').disabled = true;
+  try {
+    const t = $('#ff').checked && !isFilm(raw) ? raw + ' (Film)' : raw;
+    const p = await fetchAsianWikiFirst(t);
+    if (!p) {
+      status.textContent = 'Tidak ketemu otomatis. Kamu tetap bisa isi manual dengan bebas!';
+      return;
+    }
+    $('#awExtra').open = true;
+    if (p.hangul && !$('#fHangul').value) $('#fHangul').value = p.hangul;
+    if (p.tahun && !$('#fTahun').value) $('#fTahun').value = p.tahun;
+    if (p.episode && !$('#fEp').value) $('#fEp').value = p.episode;
+    if (p.platform && !$('#fPlatform').value) $('#fPlatform').value = p.platform;
+    if (p.sutradara && !$('#fDirector').value) $('#fDirector').value = p.sutradara;
+    if (p.penulis && !$('#fWriter').value) $('#fWriter').value = p.penulis;
+    if (p.pemeran && !$('#fCast').value) $('#fCast').value = Array.isArray(p.pemeran) ? p.pemeran.join(', ') : p.pemeran;
+    if (p.rilis && !$('#fRilis').value) $('#fRilis').value = p.rilis;
+    if (p.tayang && !$('#fTayang').value) $('#fTayang').value = p.tayang;
+    if (p.i && !$('#fPoster').value) $('#fPoster').value = p.i;
+    if ((p.aw || p.u) && !$('#fAwUrl').value) $('#fAwUrl').value = p.aw || p.u;
+    if (p.sinopsis && !$('#fSinopsis').value) $('#fSinopsis').value = p.sinopsis;
+    status.textContent = `✓ Berhasil diambil (${p.src || 'AsianWiki / TMDB'}). Silakan cek atau edit sebelum simpan!`;
+  } catch {
+    status.textContent = 'Koneksi ke AsianWiki/TMDB gagal. Kamu tetap bisa isi manual!';
+  } finally {
+    $('#autoFillBtn').disabled = false;
+  }
+};
+
+$('#f').addEventListener('submit', e => {
+  e.preventDefault();
+  let t = $('#ft').value.trim();
+  if (!t) return;
+  if ($('#ff').checked && !isFilm(t)) t += ' (Film)';
+  const g = $('#fg').value;
+
+  // Un-hide if previously hidden
+  hidden = hidden.filter(h => h.toLowerCase() !== t.toLowerCase());
+  ls.set('dk_hidden', hidden);
+
+  if (rawList(findGenre(g)).some(x => x.t.toLowerCase() === t.toLowerCase())) {
+    toast('Judul itu sudah ada di genre ini'); return;
+  }
+
+  extra.push({ t, g, addedAt: Date.now() });
+  ls.set('dk_extra', extra);
+
+  // Save optional AsianWiki fields if provided
+  const m = meta[t] || (meta[t] = {});
+  m.status = $('#fStatus').value || 'completed';
+  const rVal = +($('#fRating').value || 0);
+  if (rVal) m.r = rVal;
+  const note = $('#fNote').value.trim();
+  if (note) m.note = note;
+  const cp = $('#fPoster').value.trim();
+  if (cp && /^https?:\/\//i.test(cp)) m.cp = cp;
+
+  const epTxt = $('#fEp').value.trim();
+  const epNum = parseInt(epTxt.match(/\d+/)?.[0] || 0, 10) || 0;
+  if (epNum) m.epTot = epNum;
+
+  const pData = {
+    v: 3, custom: 1,
+    hangul: $('#fHangul').value.trim(),
+    tahun: $('#fTahun').value.trim(),
+    episode: epTxt,
+    epTotal: epNum,
+    platform: $('#fPlatform').value.trim(),
+    sutradara: $('#fDirector').value.trim(),
+    penulis: $('#fWriter').value.trim(),
+    pemeran: $('#fCast').value.trim(),
+    rilis: $('#fRilis').value.trim(),
+    tayang: $('#fTayang').value.trim(),
+    aw: $('#fAwUrl').value.trim(),
+    sinopsis: $('#fSinopsis').value.trim(),
+    i: cp || ''
+  };
+  if (Object.values(pData).some(v => v && v !== 3 && v !== 1)) {
+    m.p = pData;
+  }
+  ls.set('dk_meta', meta);
+
+  render();
+  const br = $('#f button[type="submit"]').getBoundingClientRect();
+  burst(br.left + br.width / 2, br.top, ['#f5b942', '#ff4d6d', '#38bdf8', '#34d399'], 30);
+  playTick(720, .07, .05);
+
+  $('#f').reset();
+  $('#fetchStatus').textContent = '';
+  $('#awExtra').open = false;
+  $('#fg').value = g;
+  syncChips();
+  document.getElementById(g)?.scrollIntoView({ behavior: 'smooth' });
+  toast('Ditambahkan: ' + clean(t));
+});
+
+// ===== External Data Sources (AsianWiki-First + TMDB Poster/Fallback) =====
+const AW = 'https://asianwiki.com/api.php';
+const TMDB_KEY = '10bad66d54b7b94e5b97a08d07e5abe0';
+const hk = () => TMDB_KEY && !TMDB_KEY.startsWith('ISI');
+const tj = async u => (await fetch('https://api.themoviedb.org/3/' + u + (u.includes('?') ? '&' : '?') + 'api_key=' + TMDB_KEY)).json();
+const IMG = 'https://image.tmdb.org/t/p/w342';
+
+async function translateId(txt) {
+  try {
+    const r = await (await fetch('https://api.mymemory.translated.net/get?langpair=en|id&q=' + encodeURIComponent(txt))).json();
+    const o = r.responseData && r.responseData.translatedText;
+    return o && !/MYMEMORY WARNING|QUERY LENGTH/i.test(o) ? o : null;
+  } catch { return null; }
+}
+
+async function fetchAsianWiki(t) {
+  const sr = await (await fetch(AW + '?action=query&list=search&srlimit=1&format=json&origin=*&srsearch=' + encodeURIComponent(clean(t) + (isFilm(t) ? ' Korean Movie' : ' Korean Drama')))).json();
+  let h = sr.query?.search?.[0];
+  if (!h) {
+    const sr2 = await (await fetch(AW + '?action=query&list=search&srlimit=1&format=json&origin=*&srsearch=' + encodeURIComponent(clean(t)))).json();
+    h = sr2.query?.search?.[0];
+  }
+  if (!h) return null;
+  const r = await (await fetch(AW + '?action=parse&redirects=1&prop=text&format=json&origin=*&page=' + encodeURIComponent(h.title))).json();
+  const html = r.parse?.text?.['*'];
+  if (!html) return null;
+  const doc = new DOMParser().parseFromString(html, 'text/html');
+  const txt = doc.body.textContent || '';
+
+  const pick = re => (txt.match(re)?.[1] || '').replace(/\s+/g, ' ').trim();
+  const hangul = pick(/Hangul:\s*([^\n\r]+)/i);
+  const sutradara = pick(/Director:\s*([^\n\r]+)/i);
+  const penulis = pick(/Writer:\s*([^\n\r]+)/i);
+  const platform = pick(/Network:\s*([^\n\r]+)/i);
+  const episode = pick(/Episodes:\s*([^\n\r]+)/i);
+  const rilis = pick(/Release Date:\s*([^\n\r]+)/i);
+  const tayang = pick(/Runtime:\s*([^\n\r]+)/i);
+  const bahasa = pick(/Language:\s*([^\n\r]+)/i);
+  const negara = pick(/Country:\s*([^\n\r]+)/i);
+  const year = (rilis.match(/\d{4}/) || [])[0] || '';
+  const epNum = parseInt(episode.match(/\d+/)?.[0] || 0, 10) || 0;
+
+  let sinopsis = '';
+  const sm = txt.match(/Plot Synopsis[^\n]*\n+\s*([\s\S]{35,1600}?)(?:\n\s*\n|Source:|External Links|Notes?:|Cast)/i);
+  if (sm) {
+    let e = sm[1].replace(/\s+/g, ' ').trim();
+    if (e.length > 480) { const c = e.slice(0, 480), i = c.lastIndexOf('. '); e = i > 100 ? c.slice(0, i + 1) : c; }
+    sinopsis = e;
+  }
+
+  let en = false;
+  if (sinopsis) {
+    const idTxt = await translateId(sinopsis);
+    if (idTxt) sinopsis = idTxt; else en = true;
+  }
+
+  // Try to grab cast links from AsianWiki page
+  const cast = [];
+  doc.querySelectorAll('h2, h3').forEach(hd => {
+    if (/^Cast/i.test(hd.textContent.trim())) {
+      let el = hd.nextElementSibling;
+      for (let i = 0; i < 4 && el; i++, el = el.nextElementSibling) {
+        if (/^H[23]$/.test(el.tagName)) break;
+        el.querySelectorAll('a').forEach(a => {
+          const n = a.textContent.trim();
+          if (n && n.length > 2 && n.length < 36 && !cast.includes(n) && cast.length < 6) cast.push(n);
+        });
+      }
+    }
+  });
+
+  return {
+    v: 3, src: 'AsianWiki',
+    aw: 'https://asianwiki.com/' + encodeURIComponent(r.parse.title.replace(/ /g, '_')),
+    hangul, sutradara, penulis, platform,
+    episode: episode ? (isFilm(t) ? episode : episode + ' episode') : '',
+    epTotal: epNum,
+    rilis, tayang, bahasa, negara, tahun: year,
+    pemeran: cast.join(', '),
+    sinopsis, en
+  };
+}
+
+async function tmdbFind(t) {
+  const f = isFilm(t), n = clean(t), sm = !f && n.match(/^(.*\S)\s+([2-9])$/), tries = [];
+  if (sm) tries.push([sm[1], +sm[2]]);
+  tries.push([n, 0]);
+  const sub = n.split(/\s*[:\-\u2013]\s*/)[0];
+  if (sub && sub !== n && sub.length > 3) tries.push([sub, 0]);
+  for (const [q, sn] of tries) {
+    const r = ((await tj('search/multi?language=id-ID&query=' + encodeURIComponent(q))).results || []).filter(x => (x.media_type === 'tv' || x.media_type === 'movie') && x.original_language === 'ko');
+    const h = sn ? r.find(x => x.media_type === 'tv') : (r.find(x => x.media_type === (f ? 'movie' : 'tv')) || r[0]);
+    if (h) return { k: h.media_type, id: h.id, s: h.media_type === 'tv' ? sn : 0, p: h.poster_path || '' };
+  }
+  return null;
+}
+
+async function tmdbThumb(t) {
+  const h = await tmdbFind(t); if (!h) return '';
+  let p = h.p;
+  if (h.s) { try { const sd = await tj('tv/' + h.id + '/season/' + h.s); if (sd.poster_path) p = sd.poster_path; } catch {} }
+  return p ? IMG + p : '';
+}
+
+async function tmdb(t) {
+  if (!hk()) return null;
+  const h = await tmdbFind(t); if (!h) return null;
+  const mv = h.k === 'movie';
+  const d = await tj(h.k + '/' + h.id + '?language=id-ID&append_to_response=credits');
+  let ov = d.overview || '', pp = d.poster_path, yr = (d.first_air_date || d.release_date || '').slice(0, 4);
+  let ep = mv ? (d.runtime ? d.runtime + ' menit' : '') : (d.number_of_episodes ? d.number_of_episodes + ' episode' : '');
+  let epTot = mv ? 0 : (d.number_of_episodes || 0);
+  if (h.s) {
+    try {
+      const sd = await tj('tv/' + h.id + '/season/' + h.s + '?language=id-ID');
+      if (sd.overview) ov = sd.overview;
+      if (sd.poster_path) pp = sd.poster_path;
+      if (sd.air_date) yr = sd.air_date.slice(0, 4);
+      if (sd.episodes?.length) { ep = sd.episodes.length + ' episode'; epTot = sd.episodes.length; }
+    } catch {}
+  }
+  return {
+    v: 3, src: 'TMDB',
+    i: pp ? IMG + pp : '',
+    tahun: yr,
+    pemeran: (d.credits?.cast || []).slice(0, 5).map(c => c.name).join(', '),
+    episode: ep, epTotal: epTot,
+    platform: mv ? '' : (d.networks?.[0]?.name || ''),
+    sinopsis: ov
+  };
+}
+
+async function tvmThumb(t) {
+  const r = await (await fetch('https://api.tvmaze.com/search/shows?q=' + encodeURIComponent(clean(t)))).json();
+  const h = r.find(x => x.show.language === 'Korean' && x.show.image);
+  return h ? h.show.image.medium.replace('http://', 'https://') : '';
+}
+
+async function fetchAsianWikiFirst(t) {
+  const lp = getLocalProfile(t);
+  if (lp) {
+    let img = '';
+    try { img = await tmdbThumb(t); } catch {}
+    if (!img && !isFilm(t)) { try { img = await tvmThumb(t); } catch {} }
+    return { ...lp, i: lp.i || img, src: 'AsianWiki (Lokal)' };
+  }
+  const [awRes, tmRes] = await Promise.allSettled([fetchAsianWiki(t), tmdb(t)]);
+  const aw = awRes.status === 'fulfilled' ? awRes.value : null;
+  const tm = tmRes.status === 'fulfilled' ? tmRes.value : null;
+  if (!aw && !tm) return null;
+  const merged = {
+    v: 3,
+    src: aw ? 'AsianWiki' : 'TMDB',
+    i: tm?.i || '',
+    aw: aw?.aw || awSearchUrl(t),
+    hangul: aw?.hangul || '',
+    tahun: aw?.tahun || tm?.tahun || '',
+    rilis: aw?.rilis || '',
+    tayang: aw?.tayang || '',
+    sutradara: aw?.sutradara || '',
+    penulis: aw?.penulis || '',
+    platform: aw?.platform || tm?.platform || '',
+    episode: aw?.episode || tm?.episode || '',
+    epTotal: aw?.epTotal || tm?.epTotal || 0,
+    bahasa: aw?.bahasa || 'Korea',
+    negara: aw?.negara || 'Korea Selatan',
+    pemeran: aw?.pemeran || tm?.pemeran || '',
+    sinopsis: (tm?.sinopsis && (!aw?.sinopsis || aw?.en)) ? tm.sinopsis : (aw?.sinopsis || tm?.sinopsis || ''),
+    en: !!(aw?.en && !tm?.sinopsis)
+  };
+  return merged;
+}
+
+// Lazy poster loading
+const cio = new IntersectionObserver(es => es.forEach(e => {
+  if (e.isIntersecting) { cio.unobserve(e.target); cardPoster(e.target); }
+}), { rootMargin: '260px' });
+
+const busySet = new Set();
+async function cardPoster(c) {
+  const t = c.dataset.t, m = meta[t] || (meta[t] = {});
+  let u = posterUrl(t);
+  if (!u && m.thv !== 3 && !busySet.has(t)) {
+    busySet.add(t);
+    try {
+      let ok = true;
+      if (hk()) { try { u = await tmdbThumb(t); } catch { ok = false; } }
+      if (!u && !isFilm(t)) { try { u = await tvmThumb(t); } catch {} }
+      if (ok && (u || hk())) { m.th = u || ''; m.thv = 3; ls.set('dk_meta', meta); }
+    } finally { busySet.delete(t); }
+  }
+  if (u) {
+    c.style.setProperty('--bg', `url("${u}")`);
+    c.classList.add('has');
+  }
+}
+
+async function prefetchAll() {
+  const cs = $$('.card:not(.has)'); let i = 0;
+  const w = async () => { while (i < cs.length) { const c = cs[i++]; if (c.isConnected) await cardPoster(c); } };
+  await Promise.all([w(), w(), w()]);
+}
+
+function shrink(file) {
+  return new Promise((ok, no) => {
+    const r = new FileReader();
+    r.onload = () => {
+      const im = new Image();
+      im.onload = () => {
+        const w = Math.min(360, im.width), h = Math.round(im.height * w / im.width);
+        const c = document.createElement('canvas'); c.width = w; c.height = h;
+        c.getContext('2d').drawImage(im, 0, 0, w, h);
+        ok(c.toDataURL('image/jpeg', .82));
+      };
+      im.onerror = no; im.src = r.result;
+    };
+    r.onerror = no; r.readAsDataURL(file);
+  });
+}
+
+// ===== Profile Modal (AsianWiki Layout) =====
+const dlg = $('#dlg');
+dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
+
+async function openProfile(t, gid) {
+  const g = findGenre(gid);
+  const m = meta[t] || (meta[t] = {});
+  const isU = extra.some(x => x.t === t && x.g === g.id);
+  const gList = rawList(g), pos = Math.max(0, gList.findIndex(x => x.t === t));
+  const flip = dir => { if (gList.length > 1) openProfile(gList[(pos + dir + gList.length) % gList.length].t, g.id); };
+
+  dlg.style.setProperty('--gc', g.c);
+  dlg.style.setProperty('--gcrgb', g.rgb || hexToRgb(g.c));
+
+  const existing = getProfile(t);
+  let busy = !existing.sinopsis && !existing.custom;
+  let fail = false;
+
+  const draw = () => {
+    const d = getProfile(t);
+    const st = m.status || 'completed';
+    const epTot = getEpTotal(t);
+    const epCur = m.epCur || (st === 'completed' ? epTot : 0);
+    const u = posterUrl(t);
+    const awUrl = getAwUrl(t);
+    const row = (k, v) => v ? `<dt>${k}</dt><dd>${esc(Array.isArray(v) ? v.join(', ') : String(v))}</dd>` : '';
+
+    dlg.innerHTML = `
+      <div class="pf-nav">
+        <span>${g.e} ${esc(g.s)} · #${pos + 1} dari ${gList.length}</span>
+        <div class="pf-nav-btns">
+          <button type="button" class="icon-btn" id="pv" title="Sebelumnya (←)">‹</button>
+          <button type="button" class="icon-btn" id="nx" title="Berikutnya (→)">›</button>
+          <button type="button" class="icon-btn${m.fav ? ' fav-on' : ''}" id="favM" title="Favorit">${m.fav ? '♥' : '♡'}</button>
+          <button type="button" class="icon-btn" id="clTop" title="Tutup">✕</button>
+        </div>
+      </div>
+      <div class="dlg-body">
+        <div class="pf">
+          ${u ? `<img src="${esc(u)}" alt="Poster ${esc(clean(t))}">` : `<div class="ph"><b>${esc(clean(t))}</b></div>`}
+          <div>
+            <h3>${esc(clean(t))}</h3>
+            ${d.hangul ? `<div class="pf-hangul">${esc(d.hangul)}</div>` : ''}
+            <div class="pf-tags">
+              <span class="tag">${g.e} ${esc(g.s)}</span>
+              ${isFilm(t) ? '<span class="tag gold">Film</span>' : '<span class="tag">Serial</span>'}
+              <span class="tag ${STATUS_MAP[st].cls}">${STATUS_MAP[st].short}</span>
+            </div>
+            <dl class="aw-dl">
+              ${row('Tahun', d.tahun)}
+              ${row('Rilis', d.rilis)}
+              ${row('Tayang', d.tayang)}
+              ${row('Episode', d.episode)}
+              ${row('Jaringan', d.platform)}
+              ${row('Sutradara', d.sutradara)}
+              ${row('Penulis', d.penulis)}
+              ${row('Pemeran', d.pemeran)}
+              ${row('Bahasa', d.bahasa)}
+              ${row('Negara', d.negara)}
+            </dl>
+          </div>
+        </div>
+
+        <div class="me">
+          <div class="sn-box">
+            <div class="sn-label">
+              <span>Sinopsis ${d.src ? '· ' + esc(d.src) : ''}</span>
+              <a href="${esc(awUrl)}" target="_blank" rel="noopener">↗ Buka AsianWiki</a>
+            </div>
+            <p class="sn">${busy ? 'Memuat info dari AsianWiki &amp; TMDB...' : (d.sinopsis ? esc(d.sinopsis) + (d.en ? ' <em>(Teks asli bahasa Inggris)</em>' : '') : 'Sinopsis belum tersedia. Klik <b>Edit Lengkap</b> untuk menulis sendiri atau cari di AsianWiki.')}${fail ? ' <button type="button" id="rt" class="btn g sm">Coba lagi</button>' : ''}</p>
+          </div>
+
+          ${!isFilm(t) && epTot > 0 ? `
+          <div class="ep-tracker">
+            <div class="ep-info">Progress Episode: <b>${epCur} / ${epTot}</b></div>
+            <div class="ep-ctrl">
+              <button type="button" id="epDec" aria-label="Kurangi episode">−</button>
+              <button type="button" id="epInc" aria-label="Tambah episode">+</button>
+              <button type="button" id="epDone" class="ep-done">Tamat</button>
+            </div>
+          </div>` : ''}
+
+          <div class="status-pills" aria-label="Status tonton">
+            ${Object.entries(STATUS_MAP).map(([k, v]) => `<button type="button" class="status-pill${st === k ? ' on' : ''}" data-st="${k}">${v.short}</button>`).join('')}
+          </div>
+
+          <div class="rate-row">
+            <div class="stars" aria-label="Rating">${[1, 2, 3, 4, 5].map(n => `<button type="button" data-r="${n}" class="${(m.r || 0) >= n ? 'on' : ''}">${'★'}</button>`).join('')}</div>
+            <span class="mood">${MOODS[m.r || 0] || 'Kasih rating'}</span>
+          </div>
+
+          <textarea id="nt" rows="2" placeholder="Catatan pribadimu tentang drakor ini...">${esc(m.note || '')}</textarea>
+
+          <div class="pp">
+            <button type="button" class="btn g sm" id="gp">Upload Poster</button>
+            <input type="file" id="pf_f" accept="image/*" hidden>
+            <input id="pl" placeholder="atau tempel link poster (https://...)">
+            <button type="button" class="btn g sm" id="pu">Pakai</button>
+            ${m.cp ? '<button type="button" class="btn g sm" id="rp">Reset</button>' : ''}
+          </div>
+
+          <div class="acts">
+            <div class="acts-l">
+              <button type="button" class="btn p sm" id="editBtn">✎ Edit Lengkap</button>
+              <button type="button" class="btn g sm" id="sh">Salin</button>
+              ${hk() ? '<button type="button" class="btn g sm" id="wr">Pilih TMDB</button>' : ''}
+            </div>
+            <button type="button" class="btn g sm" id="dl">Hapus</button>
+          </div>
+        </div>
+      </div>`;
+
+    $('#pv').onclick = () => flip(-1);
+    $('#nx').onclick = () => flip(1);
+    $('#clTop').onclick = () => dlg.close();
+    $('#favM').onclick = () => { m.fav = !m.fav; ls.set('dk_meta', meta); draw(); render(); if (m.fav) toast('Favorit: ' + clean(t)); };
+    $('#editBtn').onclick = () => { dlg.close(); openEditModal(t, g.id); };
+
+    dlg.querySelectorAll('.status-pill').forEach(b => b.onclick = () => {
+      m.status = b.dataset.st;
+      if (m.status === 'completed' && epTot > 0) m.epCur = epTot;
+      if (m.status === 'plan') m.epCur = 0;
+      ls.set('dk_meta', meta); draw(); render();
+    });
+
+    const epDec = $('#epDec'), epInc = $('#epInc'), epDone = $('#epDone');
+    if (epDec) epDec.onclick = () => { m.epCur = Math.max(0, (m.epCur ?? epCur) - 1); if (m.epCur < epTot) m.status = m.epCur === 0 ? 'plan' : 'watching'; ls.set('dk_meta', meta); draw(); render(); };
+    if (epInc) epInc.onclick = () => { m.epCur = Math.min(epTot, (m.epCur ?? epCur) + 1); m.status = m.epCur >= epTot ? 'completed' : 'watching'; ls.set('dk_meta', meta); draw(); render(); };
+    if (epDone) epDone.onclick = () => { m.epCur = epTot; m.status = 'completed'; ls.set('dk_meta', meta); draw(); render(); toast('Selesai ditonton!'); };
+
+    dlg.querySelectorAll('.stars button').forEach(b => b.onclick = () => {
+      const nr = +b.dataset.r; m.r = m.r === nr ? 0 : nr; ls.set('dk_meta', meta);
+      if (m.r === 5) { const rr = b.getBoundingClientRect(); burst(rr.left + rr.width / 2, rr.top, ['#f5b942', '#ff4d6d', '#fff'], 22); playTick(880, .07, .05); }
+      draw(); render();
+    });
+
+    $('#nt').oninput = e => { m.note = e.target.value; ls.set('dk_meta', meta); };
+    $('#sh').onclick = async () => {
+      const txt = `🎬 ${clean(t)}${d.hangul ? ' (' + d.hangul + ')' : ''} · ${g.s}${m.r ? ' · ' + '★'.repeat(m.r) : ''}${m.note ? '\n"' + m.note + '"' : ''}\nRef: ${awUrl}`;
+      try { await navigator.clipboard.writeText(txt); toast('Rekomendasi disalin!'); } catch { toast('Gagal menyalin'); }
+    };
+
+    const rt = $('#rt'); if (rt) rt.onclick = () => { busy = true; fail = false; draw(); load(); };
+    const wr = $('#wr'); if (wr) wr.onclick = () => pickTmdb(t, m, draw);
+
+    const pf = $('#pf_f'); $('#gp').onclick = () => pf.click();
+    pf.onchange = async () => {
+      const f = pf.files[0]; if (!f) return;
+      try { m.cp = await shrink(f); ls.set('dk_meta', meta); draw(); render(); toast('Poster diganti'); }
+      catch { toast('Gambar tidak bisa dibaca'); }
+    };
+    $('#pu').onclick = () => {
+      const v = $('#pl').value.trim();
+      if (!/^https?:\/\//i.test(v)) { toast('Link harus diawali https://'); return; }
+      m.cp = v; ls.set('dk_meta', meta); draw(); render(); toast('Poster diperbarui');
+    };
+    const rp = $('#rp'); if (rp) rp.onclick = () => { delete m.cp; ls.set('dk_meta', meta); draw(); render(); toast('Poster kustom dihapus'); };
+
+    const d2 = $('#dl');
+    d2.onclick = () => {
+      if (!d2.dataset.s) { d2.dataset.s = 1; d2.textContent = 'Yakin hapus?'; d2.classList.add('danger'); setTimeout(() => { d2.dataset.s = ''; d2.textContent = 'Hapus'; d2.classList.remove('danger'); }, 3000); return; }
+      if (isU) { extra = extra.filter(x => !(x.t === t && x.g === g.id)); ls.set('dk_extra', extra); }
+      else { if (!hidden.includes(t)) hidden.push(t); ls.set('dk_hidden', hidden); }
+      dlg.close(); render(); toast('Dihapus: ' + clean(t));
+    };
+  };
+
+  const load = async () => {
+    try {
+      const p = await fetchAsianWikiFirst(t);
+      if (p) { m.p = { ...p, ...(m.p?.custom ? m.p : {}) }; ls.set('dk_meta', meta); }
+      else fail = true;
+    } catch { fail = true; }
+    busy = false;
+    if (dlg.open && dlg.dataset.t === t) draw();
+  };
+
+  dlg.dataset.t = t;
+  draw();
+  if (!dlg.open) dlg.showModal();
+  if (busy) load();
+}
+
+function pickTmdb(t, m, back) {
+  dlg.innerHTML = `<div class="pf-nav"><span>Pilih dari TMDB</span><button type="button" class="icon-btn" id="pb">✕</button></div>
+    <div class="me" style="padding-top:16px">
+      <div class="pp"><input id="pq" value="${esc(clean(t))}" placeholder="Cari judul Korea/Inggris"><button type="button" class="btn g sm" id="ps">Cari</button></div>
+      <div class="pr" id="pr">Mencari...</div>
+      <div class="acts"><button type="button" class="btn g sm" id="pb2">Kembali</button></div>
+    </div>`;
+  $('#pb').onclick = back; $('#pb2').onclick = back;
+  const go = async () => {
+    const box = $('#pr'); box.textContent = 'Mencari...';
+    let r = [];
+    try {
+      r = ((await tj('search/multi?language=id-ID&query=' + encodeURIComponent($('#pq').value.trim()))).results || []).filter(x => (x.media_type === 'tv' || x.media_type === 'movie') && x.poster_path).slice(0, 8);
+    } catch { box.textContent = 'Gagal mencari.'; return; }
+    if (!r.length) { box.textContent = 'Tidak ada hasil.'; return; }
+    box.innerHTML = r.map((x, i) => `<button type="button" class="opt" data-i="${i}"><img src="https://image.tmdb.org/t/p/w92${x.poster_path}" alt=""><span><b>${esc(x.name || x.title || '')}</b><small>${(x.first_air_date || x.release_date || '').slice(0, 4)} · ${x.media_type === 'tv' ? 'Serial' : 'Film'}</small><small>${esc(x.overview || '')}</small></span></button>`).join('');
+    box.onclick = async e => {
+      const b = e.target.closest('.opt'); if (!b) return;
+      const x = r[+b.dataset.i], mv = x.media_type === 'movie';
+      box.textContent = 'Memuat...';
+      try {
+        const d = await tj(x.media_type + '/' + x.id + '?language=id-ID&append_to_response=credits');
+        const old = getProfile(t);
+        m.p = {
+          ...old, v: 3, pick: 1, src: 'TMDB',
+          i: d.poster_path ? IMG + d.poster_path : '',
+          tahun: (d.first_air_date || d.release_date || '').slice(0, 4),
+          pemeran: (d.credits?.cast || []).slice(0, 5).map(c => c.name).join(', '),
+          episode: mv ? (d.runtime ? d.runtime + ' menit' : '') : (d.number_of_episodes ? d.number_of_episodes + ' episode' : ''),
+          epTotal: mv ? 0 : (d.number_of_episodes || 0),
+          platform: mv ? '' : (d.networks?.[0]?.name || ''),
+          sinopsis: d.overview || old.sinopsis || ''
+        };
+        delete m.cp; m.th = m.p.i; m.thv = 3;
+        ls.set('dk_meta', meta); render(); toast('Profil diperbarui'); back();
+      } catch { box.textContent = 'Gagal memuat.'; }
+    };
+  };
+  $('#ps').onclick = go;
+  $('#pq').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); go(); } };
+  go();
+}
+
+// ===== Full Edit Modal (Edit ANY drama freely!) =====
+const edlg = $('#edlg');
+edlg.addEventListener('click', e => { if (e.target === edlg) edlg.close(); });
+
+function openEditModal(t, gid) {
+  const m = meta[t] || (meta[t] = {});
+  const d = getProfile(t);
+  const gs = allGenres();
+  const isCustomItem = extra.some(x => x.t === t);
+
+  edlg.innerHTML = `
+    <div class="pf-nav">
+      <span>✎ Edit Lengkap · ${esc(clean(t))}</span>
+      <button type="button" class="icon-btn" id="eClose">✕</button>
+    </div>
+    <form id="eForm" class="dlg-body me" style="padding-top:18px">
+      <div class="add-grid">
+        <div class="field full">
+          <label for="eTitle">Judul ${isCustomItem ? '' : '(item bawaan: ubah genre/detail bebas)'}</label>
+          <input id="eTitle" value="${esc(clean(t))}" ${isCustomItem ? 'required' : 'readonly style="opacity:.7"'}>
+        </div>
+        <div class="field">
+          <label for="eGenre">Genre</label>
+          <select id="eGenre">${gs.map(g => `<option value="${esc(g.id)}"${g.id === gid ? ' selected' : ''}>${g.e} ${esc(g.n)}</option>`).join('')}</select>
+        </div>
+        <div class="field">
+          <label for="eStatus">Status Tonton</label>
+          <select id="eStatus">${Object.entries(STATUS_MAP).map(([k, v]) => `<option value="${k}"${(m.status || 'completed') === k ? ' selected' : ''}>${v.short}</option>`).join('')}</select>
+        </div>
+        <div class="field">
+          <label for="eHangul">Hangul</label>
+          <input id="eHangul" value="${esc(d.hangul || '')}">
+        </div>
+        <div class="field">
+          <label for="eTahun">Tahun</label>
+          <input id="eTahun" value="${esc(d.tahun || '')}">
+        </div>
+        <div class="field">
+          <label for="eEp">Episode / Durasi</label>
+          <input id="eEp" value="${esc(d.episode || '')}" placeholder="mis. 20 episode">
+        </div>
+        <div class="field">
+          <label for="eEpCur">Episode Ditonton</label>
+          <input id="eEpCur" type="number" min="0" value="${m.epCur || 0}">
+        </div>
+        <div class="field">
+          <label for="ePlatform">Jaringan / Platform</label>
+          <input id="ePlatform" value="${esc(d.platform || '')}">
+        </div>
+        <div class="field">
+          <label for="eRilis">Tanggal Rilis</label>
+          <input id="eRilis" value="${esc(d.rilis || '')}">
+        </div>
+        <div class="field">
+          <label for="eDirector">Sutradara</label>
+          <input id="eDirector" value="${esc(d.sutradara || '')}">
+        </div>
+        <div class="field">
+          <label for="eWriter">Penulis</label>
+          <input id="eWriter" value="${esc(d.penulis || '')}">
+        </div>
+        <div class="field full">
+          <label for="eCast">Pemeran Utama</label>
+          <input id="eCast" value="${esc(Array.isArray(d.pemeran) ? d.pemeran.join(', ') : (d.pemeran || ''))}">
+        </div>
+        <div class="field full">
+          <label for="eAw">Link AsianWiki</label>
+          <input id="eAw" value="${esc(d.aw || d.u || '')}" placeholder="https://asianwiki.com/...">
+        </div>
+        <div class="field full">
+          <label for="ePoster">Link Poster Kustom</label>
+          <input id="ePoster" value="${esc(m.cp || '')}" placeholder="https://...">
+        </div>
+        <div class="field full">
+          <label for="eSin">Sinopsis</label>
+          <textarea id="eSin" rows="3">${esc(d.sinopsis || '')}</textarea>
+        </div>
+      </div>
+      <div class="acts">
+        <button type="button" class="btn g sm" id="eCancel">Batal</button>
+        <button type="submit" class="btn p sm">Simpan Perubahan</button>
+      </div>
+    </form>`;
+
+  $('#eClose').onclick = () => edlg.close();
+  $('#eCancel').onclick = () => edlg.close();
+  $('#eForm').onsubmit = ev => {
+    ev.preventDefault();
+    let newKey = t;
+    const newG = $('#eGenre').value;
+
+    if (isCustomItem) {
+      const nt = $('#eTitle').value.trim();
+      const keptFilm = isFilm(t) && !isFilm(nt) ? nt + ' (Film)' : nt;
+      const idx = extra.findIndex(x => x.t === t);
+      if (idx > -1) {
+        extra[idx].t = keptFilm;
+        extra[idx].g = newG;
+        ls.set('dk_extra', extra);
+      }
+      if (keptFilm !== t) {
+        meta[keptFilm] = { ...m };
+        delete meta[t];
+        newKey = keptFilm;
+      }
+    } else {
+      meta[t].movedTo = newG;
+      meta[t].editedAt = Date.now();
+    }
+
+    const target = meta[newKey] || (meta[newKey] = {});
+    target.status = $('#eStatus').value;
+    const epTxt = $('#eEp').value.trim();
+    const epNum = parseInt(epTxt.match(/\d+/)?.[0] || 0, 10) || 0;
+    if (epNum) target.epTot = epNum;
+    target.epCur = Math.max(0, +($('#eEpCur').value || 0));
+    const cp = $('#ePoster').value.trim();
+    if (cp && /^https?:\/\//i.test(cp)) target.cp = cp;
+    else if (!cp) delete target.cp;
+
+    target.p = {
+      ...getProfile(newKey),
+      v: 3, custom: 1,
+      hangul: $('#eHangul').value.trim(),
+      tahun: $('#eTahun').value.trim(),
+      episode: epTxt,
+      epTotal: epNum,
+      platform: $('#ePlatform').value.trim(),
+      rilis: $('#eRilis').value.trim(),
+      sutradara: $('#eDirector').value.trim(),
+      penulis: $('#eWriter').value.trim(),
+      pemeran: $('#eCast').value.trim(),
+      aw: $('#eAw').value.trim(),
+      sinopsis: $('#eSin').value.trim()
+    };
+
+    ls.set('dk_meta', meta);
+    edlg.close();
+    render();
+    toast('Perubahan disimpan!');
+    openProfile(newKey, newG);
+  };
+
+  edlg.showModal();
+}
+
+// ===== Genre Manager Modal (Create / Delete Custom Genres!) =====
+const gdlg = $('#gdlg');
+gdlg.addEventListener('click', e => { if (e.target === gdlg) gdlg.close(); });
+
+function openGenreMgr() {
+  const draw = () => {
+    const gs = allGenres();
+    gdlg.innerHTML = `
+      <div class="pf-nav">
+        <span>🗂️ Kelola Genre</span>
+        <button type="button" class="icon-btn" id="gClose">✕</button>
+      </div>
+      <div class="dlg-body me" style="padding-top:16px">
+        <form id="gAddForm" class="add-grid">
+          <div class="field">
+            <label for="gName">Nama Genre Baru</label>
+            <input id="gName" placeholder="mis. Historical / Sageuk" required maxlength="36">
+          </div>
+          <div class="field">
+            <label for="gShort">Label Pendek (Nav)</label>
+            <input id="gShort" placeholder="mis. Sageuk" required maxlength="14">
+          </div>
+          <div class="field">
+            <label for="gEmoji">Emoji</label>
+            <input id="gEmoji" value="🎭" maxlength="4">
+          </div>
+          <div class="field">
+            <label for="gColor">Warna Aksen</label>
+            <input id="gColor" type="color" value="#f5b942" style="padding:4px;height:42px">
+          </div>
+          <div class="field full">
+            <button type="submit" class="btn p sm">＋ Tambah Genre Baru</button>
+          </div>
+        </form>
+        <div class="gm-list">
+          ${gs.map(g => `<div class="gm-row">
+            <div class="gm-row-l">
+              <span class="gm-dot" style="background:${g.c}"></span>
+              <div><b>${g.e} ${esc(g.n)}</b><br><small>${rawList(g).length} judul ${g.custom ? '· Kustom' : '· Bawaan'}</small></div>
+            </div>
+            ${g.custom ? `<button type="button" class="btn g sm" data-del-g="${esc(g.id)}">Hapus</button>` : ''}
+          </div>`).join('')}
+        </div>
+      </div>`;
+
+    $('#gClose').onclick = () => gdlg.close();
+    $('#gAddForm').onsubmit = e => {
+      e.preventDefault();
+      const n = $('#gName').value.trim();
+      const s = $('#gShort').value.trim();
+      const em = $('#gEmoji').value.trim() || '🎬';
+      const c = $('#gColor').value || '#f5b942';
+      const id = 'g_' + norm(s || n).slice(0, 14) + '_' + Date.now().toString(36).slice(-3);
+      customGenres.push({ id, n, s, e: em, c, rgb: hexToRgb(c) });
+      ls.set('dk_genres', customGenres);
+      render(); draw(); toast('Genre baru ditambahkan: ' + s);
+    };
+    gdlg.querySelectorAll('[data-del-g]').forEach(b => b.onclick = () => {
+      const id = b.dataset.delG;
+      if (!confirm('Hapus genre kustom ini? Drakor di dalamnya tetap aman dan bisa dipulihkan/dipindah.')) return;
+      customGenres = customGenres.filter(g => g.id !== id);
+      ls.set('dk_genres', customGenres);
+      render(); draw(); toast('Genre dihapus');
+    });
+  };
+  draw();
+  gdlg.showModal();
+}
+$('#openGenreMgr').onclick = openGenreMgr;
+
+// ===== Roulette =====
+const rdlg = $('#rdlg');
+let rlFilter = 'all', rlWinner = null, rlSpinning = false;
+function openRoulette() {
+  const renderRl = () => {
+    const pool = allItems().filter(x =>
+      rlFilter === 'all' ? true :
+      rlFilter === 'film' ? isFilm(x.t) :
+      rlFilter === 'fav' ? (meta[x.t] && (meta[x.t].fav || meta[x.t].r === 5)) :
+      x.g === rlFilter
+    );
+    const items = pool.length ? pool : allItems();
+    const preview = [...items].sort(() => Math.random() - .5).slice(0, 26);
+    rdlg.innerHTML = `<div class="rl-wrap">
+      <h3>🎲 Acak Drakor</h3>
+      <p class="rl-sub">Bingung mau nonton apa? Putar reel-nya!</p>
+      <div class="rl-filters">
+        <button type="button" class="fchip${rlFilter === 'all' ? ' on' : ''}" data-rf="all">Semua</button>
+        <button type="button" class="fchip${rlFilter === 'fav' ? ' on' : ''}" data-rf="fav">♥ Favorit</button>
+        <button type="button" class="fchip${rlFilter === 'film' ? ' on' : ''}" data-rf="film">🎬 Film</button>
+        ${allGenres().map(g => `<button type="button" class="fchip${rlFilter === g.id ? ' on' : ''}" data-rf="${esc(g.id)}">${g.e} ${esc(g.s)}</button>`).join('')}
+      </div>
+      <div class="rl-stage"><div class="rl-pointer"></div>
+        <div class="rl-track" id="rlTrack">${preview.map(x => { const u = posterUrl(x.t); return `<div class="rl-item${u ? ' has' : ''}"${u ? ` style="--bg:url('${esc(u)}')"` : ''}><b>${esc(clean(x.t))}</b></div>`; }).join('')}</div>
+      </div>
+      <div class="rl-result" id="rlRes"><span>${items.length} judul siap diputar</span></div>
+      <div class="rl-actions">
+        <button type="button" class="btn p" id="rlGo">PUTAR!</button>
+        <button type="button" class="btn c" id="rlOpen" hidden>Lihat Profil</button>
+        <button type="button" class="btn g" id="rlClose">Tutup</button>
+      </div>
+    </div>`;
+    rdlg.querySelectorAll('[data-rf]').forEach(b => b.onclick = () => { if (!rlSpinning) { rlFilter = b.dataset.rf; renderRl(); } });
+    $('#rlClose').onclick = () => { if (!rlSpinning) rdlg.close(); };
+    $('#rlOpen').onclick = () => { if (rlWinner) { rdlg.close(); openProfile(rlWinner.t, rlWinner.g); } };
+    $('#rlGo').onclick = () => {
+      if (rlSpinning || !items.length) return;
+      rlSpinning = true; rlWinner = null; $('#rlOpen').hidden = true; $('#rlGo').disabled = true;
+      $('#rlRes').innerHTML = '<span>Memutar pilihan...</span>';
+      const winIdx = 26, reel = [];
+      for (let i = 0; i < 34; i++) reel.push(items[Math.floor(Math.random() * items.length)]);
+      const winner = reel[winIdx];
+      const track = $('#rlTrack');
+      track.style.transform = 'translateX(0px)';
+      track.innerHTML = reel.map(x => { const u = posterUrl(x.t); return `<div class="rl-item${u ? ' has' : ''}"${u ? ` style="--bg:url('${esc(u)}')"` : ''}><b>${esc(clean(x.t))}</b></div>`; }).join('');
+      const stageW = track.parentElement.clientWidth, cardW = 130;
+      const endX = -(winIdx * cardW + 59 + 24 - stageW / 2);
+      const t0 = performance.now(), dur = 2800; let lastTick = -1;
+      const step = now => {
+        const p = Math.min(1, (now - t0) / dur), ease = 1 - Math.pow(1 - p, 4);
+        const curX = endX * ease;
+        track.style.transform = `translateX(${curX.toFixed(1)}px)`;
+        const idx = Math.floor((-curX + stageW / 2) / cardW);
+        if (idx !== lastTick) { lastTick = idx; playTick(450 + p * 260, .03, .03); }
+        if (p < 1) requestAnimationFrame(step);
+        else {
+          rlSpinning = false; rlWinner = winner; $('#rlGo').disabled = false; $('#rlOpen').hidden = false;
+          $('#rlRes').innerHTML = `<b>${esc(clean(winner.t))}</b><span>${winner.ge} ${esc(winner.gn)}${isFilm(winner.t) ? ' · Film' : ''}</span>`;
+          const rr = $('#rlRes').getBoundingClientRect();
+          burst(rr.left + rr.width / 2, rr.top, ['#f5b942', '#ff4d6d', '#38bdf8', '#34d399'], 34);
+          playTick(920, .12, .05);
+        }
+      };
+      requestAnimationFrame(step);
+    };
+  };
+  renderRl(); rdlg.showModal();
+}
+rdlg.addEventListener('click', e => { if (e.target === rdlg && !rlSpinning) rdlg.close(); });
+$('#heroSpin').onclick = openRoulette;
+$('#fabSpin').onclick = openRoulette;
+$('#fabAdd').onclick = () => { document.getElementById('tambah').scrollIntoView({ behavior: 'smooth' }); setTimeout(() => $('#ft').focus(), 380); };
+
+// ===== Command Palette (Ctrl+K) =====
+const cdlg = $('#cdlg'); let cmdIdx = 0, cmdItems = [];
+function openCmd() {
+  cdlg.innerHTML = `<div class="cmd-top"><span>🔎</span><input id="cq" placeholder="Cari judul, pemeran, Hangul, atau aksi..." autocomplete="off"><button type="button" class="icon-btn" id="cClose">✕</button></div>
+    <div class="cmd-list" id="clist"></div>
+    <div class="cmd-foot"><span>↑↓ Pilih · Enter Buka</span><span>Esc Tutup</span></div>`;
+  const drawCmd = () => {
+    const q = norm($('#cq').value);
+    const actions = [
+      { icon: '＋', title: 'Tambah Drakor Baru', sub: 'Loncat ke form tambah lengkap ala AsianWiki', run: () => { cdlg.close(); document.getElementById('tambah').scrollIntoView({ behavior: 'smooth' }); setTimeout(() => $('#ft').focus(), 340); } },
+      { icon: '🎲', title: 'Acak Drakor (Roulette)', sub: 'Biarkan reel memilihkan tontonanmu', run: () => { cdlg.close(); openRoulette(); } },
+      { icon: '🗂️', title: 'Kelola Genre', sub: 'Tambah atau hapus genre kustom', run: () => { cdlg.close(); openGenreMgr(); } },
+      { icon: '📋', title: 'Ganti Mode Tampilan', sub: `Saat ini: ${viewMode} (Lorong / Grid / Tabel)`, run: () => { viewMode = viewMode === 'carousel' ? 'grid' : viewMode === 'grid' ? 'table' : 'carousel'; ls.set('dk_view', viewMode); render(); cdlg.close(); } }
+    ];
+    const matches = allItems().filter(x => !q || matchItem(x, q)).slice(0, q ? 20 : 8).map(x => ({
+      title: clean(x.t),
+      sub: `${x.ge} ${x.gs}${getYear(x.t) ? ' · ' + getYear(x.t) : ''}${meta[x.t]?.r ? ' · ' + '★'.repeat(meta[x.t].r) : ''}`,
+      img: posterUrl(x.t), icon: x.ge,
+      run: () => { cdlg.close(); openProfile(x.t, x.g); }
+    }));
+    cmdItems = q ? matches : [...actions, ...matches];
+    cmdIdx = 0;
+    $('#clist').innerHTML = cmdItems.length ? cmdItems.map((it, i) => `<button type="button" class="cmd-it${i === 0 ? ' sel' : ''}" data-i="${i}">
+      <div class="cmd-th"${it.img ? ` style="background-image:url('${esc(it.img)}')"` : ''}>${it.img ? '' : it.icon}</div>
+      <span><b>${esc(it.title)}</b><small>${esc(it.sub)}</small></span>
+    </button>`).join('') : `<div style="padding:20px;text-align:center;color:var(--mist)">Tidak ketemu. Coba kata kunci lain!</div>`;
+  };
+  const updSel = () => $$('#clist .cmd-it').forEach((el, i) => { el.classList.toggle('sel', i === cmdIdx); if (i === cmdIdx) el.scrollIntoView({ block: 'nearest' }); });
+  $('#cq').oninput = drawCmd;
+  $('#cq').onkeydown = e => {
+    if (e.key === 'ArrowDown') { e.preventDefault(); cmdIdx = (cmdIdx + 1) % Math.max(1, cmdItems.length); updSel(); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); cmdIdx = (cmdIdx - 1 + cmdItems.length) % Math.max(1, cmdItems.length); updSel(); }
+    else if (e.key === 'Enter' && cmdItems[cmdIdx]) { e.preventDefault(); cmdItems[cmdIdx].run(); }
+  };
+  $('#clist').onclick = e => { const b = e.target.closest('.cmd-it'); if (b && cmdItems[+b.dataset.i]) cmdItems[+b.dataset.i].run(); };
+  $('#cClose').onclick = () => cdlg.close();
+  cdlg.showModal(); drawCmd(); $('#cq').focus();
+}
+cdlg.addEventListener('click', e => { if (e.target === cdlg) cdlg.close(); });
+$('#openCmd').onclick = openCmd;
+$('#fabSearch').onclick = openCmd;
+
+// Global keyboard shortcuts
+addEventListener('keydown', e => {
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); if (!cdlg.open) openCmd(); else cdlg.close(); }
+  if (!dlg.open || /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) return;
+  if (e.key === 'ArrowLeft') $('#pv')?.click();
+  else if (e.key === 'ArrowRight') $('#nx')?.click();
+});
+
+// ===== Local-First Backup (Export / Copy / Import / Restore / Reset) =====
+const buildBackup = () => JSON.stringify({ v: 2, exportedAt: new Date().toISOString(), extra, hidden, meta, customGenres }, null, 2);
+
+$('#exp').onclick = () => {
+  const b = new Blob([buildBackup()], { type: 'application/json' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(b);
+  a.download = 'drakor-ferdy-' + new Date().toISOString().slice(0, 10) + '.json';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  toast('Backup JSON berhasil diunduh!');
+};
+$('#copyJson').onclick = async () => {
+  try { await navigator.clipboard.writeText(buildBackup()); toast('JSON disalin ke clipboard!'); }
+  catch { toast('Gagal menyalin JSON'); }
+};
+$('#imp').onclick = () => $('#impf').click();
+$('#impf').onchange = async e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  try {
+    const d = JSON.parse(await f.text());
+    if (!d || !Array.isArray(d.extra) || !Array.isArray(d.hidden) || typeof d.meta !== 'object') throw 0;
+    if (!confirm('Data di perangkat ini akan diganti dengan isi file backup. Lanjut?')) return;
+    if (Array.isArray(d.customGenres)) customGenres = d.customGenres;
+    const validIds = new Set(allGenres().map(g => g.id));
+    extra = d.extra.filter(x => x && typeof x.t === 'string' && validIds.has(x.g));
+    hidden = d.hidden.filter(x => typeof x === 'string');
+    meta = d.meta;
+    ls.set('dk_genres', customGenres);
+    ls.set('dk_extra', extra);
+    ls.set('dk_hidden', hidden);
+    ls.set('dk_meta', meta);
+    render(); toast('Data berhasil diimpor!');
+  } catch { toast('File backup tidak valid'); }
+};
+$('#pulih').onclick = () => {
+  hidden = []; ls.set('dk_hidden', hidden);
+  render(); toast('Semua drakor terhapus sudah dipulihkan!');
+};
+$('#resetAll').onclick = () => {
+  if (!confirm('Reset semua perubahan lokal kembali ke daftar bawaan (termasuk Vincenzo)?')) return;
+  localStorage.removeItem('dk_extra');
+  localStorage.removeItem('dk_hidden');
+  localStorage.removeItem('dk_meta');
+  localStorage.removeItem('dk_genres');
+  extra = []; hidden = []; meta = {}; customGenres = [];
+  render(); toast('Direset ke daftar bawaan!');
+};
+
+// ===== Supabase Cloud Sync (opsional, agar semua orang bisa lihat update!) =====
+// Jika ingin semua pengunjung langsung otomatis melihat updatemu tanpa setting manual:
+// Isi url & anonKey di bawah ini lalu upload index.html ke Vercel.
+const CLOUD_DEFAULT = {
+  url: 'https://lrldvtefkieitloxasds.supabase.co',
+  anonKey: 'sb_publishable_90fLnChVppvaL79vA1T3RA_uj2B1bFm',
+  rowId: 'ferdy_main'
+};
+
+const normSupaUrl = u => String(u || '').trim().replace(/\/+$/, '').replace(/\/rest\/v1$/i, '');
+const supaHeaders = (key, extra = {}) => {
+  const h = { apikey: key, ...extra };
+  if (/^eyJ/.test(key)) h.Authorization = `Bearer ${key}`;
+  return h;
+};
+
+const getCloudCfg = () => {
+  const saved = ls.get('dk_cloud', null);
+  if (saved && saved.url && saved.anonKey) return saved;
+  if (CLOUD_DEFAULT.url && CLOUD_DEFAULT.anonKey) return CLOUD_DEFAULT;
+  return null;
+};
+
+let cloudTimer = null;
+let lastCloudJson = '';
+let applyingCloud = false;
+
+function updateCloudBadge(statusText, isCloud) {
+  const b = $('#cloudBadge');
+  if (!b) return;
+  b.textContent = statusText;
+  b.classList.toggle('cloud', !!isCloud);
+}
+
+function slimCloudPayload() {
+  const cleanMeta = {};
+  for (const t in meta) {
+    const m = meta[t];
+    if (!m) continue;
+    const u = {};
+    if (m.r) u.r = m.r;
+    if (m.fav) u.fav = 1;
+    if (m.note) u.note = m.note;
+    if (m.cp && /^https?:\/\//i.test(m.cp)) u.cp = m.cp;
+    if (m.status && m.status !== 'completed') u.status = m.status;
+    if (m.epCur) u.epCur = m.epCur;
+    if (m.epTot) u.epTot = m.epTot;
+    if (m.movedTo) u.movedTo = m.movedTo;
+    if (m.p && (m.p.custom || m.p.pick)) u.p = m.p;
+    if (Object.keys(u).length) cleanMeta[t] = u;
+  }
+  return { v: 2, extra, hidden, meta: cleanMeta, customGenres };
+}
+
+async function cloudPush(force = false) {
+  if (applyingCloud) return false;
+  const cfg = getCloudCfg();
+  if (!cfg) return false;
+  const payload = slimCloudPayload();
+  const str = JSON.stringify(payload);
+  if (!force && str === lastCloudJson) return true;
+  try {
+    updateCloudBadge('↻ Menyimpan ke Cloud...', true);
+    const base = normSupaUrl(cfg.url);
+    const res = await fetch(`${base}/rest/v1/drakor_state`, {
+      method: 'POST',
+      headers: supaHeaders(cfg.anonKey, {
+        'Content-Type': 'application/json',
+        'Prefer': 'resolution=merge-duplicates,return=minimal'
+      }),
+      body: JSON.stringify({
+        id: cfg.rowId || 'ferdy_main',
+        payload,
+        updated_at: new Date().toISOString()
+      })
+    });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    lastCloudJson = str;
+    updateCloudBadge('☁️ Cloud Terhubung', true);
+    return true;
+  } catch (err) {
+    updateCloudBadge('⚠ Cloud Gagal', false);
+    return false;
+  }
+}
+
+async function cloudPull(showMsg = false) {
+  const cfg = getCloudCfg();
+  if (!cfg) {
+    updateCloudBadge('● Lokal', false);
+    return false;
+  }
+  try {
+    const base = normSupaUrl(cfg.url);
+    const id = encodeURIComponent(cfg.rowId || 'ferdy_main');
+    const res = await fetch(`${base}/rest/v1/drakor_state?id=eq.${id}&select=payload,updated_at`, {
+      headers: supaHeaders(cfg.anonKey)
+    });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const rows = await res.json();
+    updateCloudBadge('☁️ Cloud Terhubung', true);
+    if (rows && rows[0] && rows[0].payload) {
+      const d = rows[0].payload;
+      applyingCloud = true;
+      if (Array.isArray(d.customGenres)) customGenres = d.customGenres;
+      if (Array.isArray(d.extra)) extra = d.extra;
+      if (Array.isArray(d.hidden)) hidden = d.hidden;
+      if (d.meta && typeof d.meta === 'object') {
+        const nextMeta = {};
+        for (const t in meta) if (meta[t]?.th) nextMeta[t] = { th: meta[t].th, thv: meta[t].thv };
+        for (const t in d.meta) nextMeta[t] = { ...(nextMeta[t] || {}), ...d.meta[t] };
+        meta = nextMeta;
+      }
+      ls.set('dk_genres', customGenres);
+      ls.set('dk_extra', extra);
+      ls.set('dk_hidden', hidden);
+      ls.set('dk_meta', meta);
+      applyingCloud = false;
+      lastCloudJson = JSON.stringify(slimCloudPayload());
+      render();
+      if (showMsg) toast('Data terbaru ditarik dari Supabase!');
+      return true;
+    } else if (showMsg) {
+      toast('Belum ada data di Cloud. Klik Kirim Sekarang!');
+    }
+    return true;
+  } catch (err) {
+    applyingCloud = false;
+    updateCloudBadge('⚠ Cloud Error', false);
+    if (showMsg) toast('Gagal terhubung ke Supabase. Cek URL/Key & tabel!');
+    return false;
+  }
+}
+
+window.__cloudPush = () => {
+  if (applyingCloud || !getCloudCfg()) return;
+  clearTimeout(cloudTimer);
+  cloudTimer = setTimeout(() => cloudPush(false), 1200);
+};
+
+const sdlg = $('#sdlg');
+if (sdlg) {
+  sdlg.addEventListener('click', e => { if (e.target === sdlg) sdlg.close(); });
+}
+
+const SUPA_SQL = `create table if not exists public.drakor_state (
+  id text primary key,
+  payload jsonb not null,
+  updated_at timestamptz default now()
+);
+alter table public.drakor_state enable row level security;
+create policy "public read" on public.drakor_state for select using (true);
+create policy "public write" on public.drakor_state for insert with check (true);
+create policy "public update" on public.drakor_state for update using (true);
+grant select, insert, update on public.drakor_state to anon;`;
+
+function openCloudModal() {
+  const cfg = getCloudCfg() || { url: '', anonKey: '', rowId: 'ferdy_main' };
+  sdlg.innerHTML = `
+    <div class="pf-nav">
+      <span>☁️ Cloud Sync — Supabase (Gratis)</span>
+      <button type="button" class="icon-btn" id="sClose">✕</button>
+    </div>
+    <div class="dlg-body me" style="padding-top:16px">
+      <p style="font-size:.88rem;color:var(--mist)">
+        Hubungkan ke <b>Supabase</b> agar setiap drakor yang kamu tambah/edit otomatis bisa dilihat oleh <b>semua orang</b> tanpa perlu deploy ulang ke Vercel.
+      </p>
+      <div class="add-grid">
+        <div class="field full">
+          <label for="sUrl">Supabase Project URL</label>
+          <input id="sUrl" value="${esc(cfg.url)}" placeholder="https://xxxxxxxxxxxx.supabase.co">
+        </div>
+        <div class="field full">
+          <label for="sKey">Supabase Anon Public Key</label>
+          <input id="sKey" value="${esc(cfg.anonKey)}" placeholder="eyJhbGciOiJIUzI1NiIs...">
+        </div>
+        <div class="field full">
+          <label for="sRow">ID Daftar (default: ferdy_main)</label>
+          <input id="sRow" value="${esc(cfg.rowId || 'ferdy_main')}">
+        </div>
+      </div>
+      <div class="acts" style="border-top:0;padding-top:0">
+        <div class="acts-l">
+          <button type="button" class="btn p sm" id="sSave">Simpan &amp; Hubungkan</button>
+          <button type="button" class="btn g sm" id="sPull">↓ Tarik Data</button>
+          <button type="button" class="btn g sm" id="sPush">↑ Kirim Sekarang</button>
+        </div>
+        <button type="button" class="btn g sm" id="sOff">Putuskan</button>
+      </div>
+      <div class="sn-box">
+        <div class="sn-label">
+          <span>1. Jalankan SQL ini sekali di Supabase → SQL Editor</span>
+          <button type="button" class="link-btn" id="copySql">Salin SQL</button>
+        </div>
+        <pre class="sql-box">${esc(SUPA_SQL)}</pre>
+      </div>
+      <p style="font-size:.78rem;color:var(--dim)">
+        Tips: Supaya pengunjung baru langsung otomatis tersambung tanpa perlu mengisi form ini, tempelkan URL &amp; Anon Key kamu ke variabel <code>CLOUD_DEFAULT</code> di dalam <code>index.html</code> lalu upload ulang ke Vercel.
+      </p>
+    </div>`;
+
+  $('#sClose').onclick = () => sdlg.close();
+  $('#copySql').onclick = async () => {
+    try { await navigator.clipboard.writeText(SUPA_SQL); toast('SQL disalin!'); }
+    catch { toast('Gagal menyalin SQL'); }
+  };
+  $('#sSave').onclick = async () => {
+    const url = $('#sUrl').value.trim();
+    const anonKey = $('#sKey').value.trim();
+    const rowId = $('#sRow').value.trim() || 'ferdy_main';
+    if (!url || !anonKey) { toast('Isi URL dan Anon Key Supabase dulu'); return; }
+    ls.set('dk_cloud', { url, anonKey, rowId });
+    toast('Menghubungkan ke Supabase...');
+    await cloudPull(true);
+  };
+  $('#sPull').onclick = () => cloudPull(true);
+  $('#sPush').onclick = async () => {
+    if (!getCloudCfg()) { toast('Simpan URL & Anon Key dulu'); return; }
+    const ok = await cloudPush(true);
+    toast(ok ? 'Data berhasil dikirim ke Cloud!' : 'Gagal mengirim ke Cloud');
+  };
+  $('#sOff').onclick = () => {
+    localStorage.removeItem('dk_cloud');
+    updateCloudBadge('● Lokal', false);
+    toast('Cloud Sync diputuskan (mode lokal)');
+    sdlg.close();
+  };
+  sdlg.showModal();
+}
+
+const openCloudBtn = $('#openCloud');
+if (openCloudBtn) openCloudBtn.onclick = openCloudModal;
+
+// ===== Init =====
+render();
+cloudPull(false);
+setTimeout(prefetchAll, 900);
+
+</script>
 </body>
 </html>
